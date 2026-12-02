@@ -708,7 +708,11 @@
     height: 36px;
     border-radius: 50%;
     overflow: hidden;
-    background: color-mix(in srgb, var(--text, #171719) 9%, var(--bg-elev, #fff));
+    background: color-mix(
+        in srgb,
+        var(--text, #171719) 9%,
+        var(--bg-elev, #fff)
+    );
     box-shadow: 0 0 0 2px var(--bg-elev, #fff);
     display: grid;
     place-items: center;

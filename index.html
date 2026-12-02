@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="zh-CN">
     <head>
         <meta charset="UTF-8" />
@@ -15,14 +15,37 @@
            顶到刘海下面，但 env(safe-area-inset-top) 变成 0，于是桌面组件直接
            被状态栏和灵动岛压掉一截。
          结论：顶部这套按 black-translucent + viewport-fit=cover 算，别动。 -->
-        <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+        <meta
+            name="apple-mobile-web-app-status-bar-style"
+            content="black-translucent"
+        />
         <meta name="apple-mobile-web-app-title" content="LiToT" />
         <meta name="theme-color" content="#f4f4f2" />
         <meta name="color-scheme" content="light" />
-        <link id="lt-icon" rel="icon" type="image/png" sizes="192x192" href="/ToT/icon-192.png?v=4" />
-        <link id="lt-touch-180" rel="apple-touch-icon" sizes="180x180" href="/ToT/icon-180.png?v=4" />
-        <link id="lt-touch-192" rel="apple-touch-icon" sizes="192x192" href="/ToT/icon-192.png?v=4" />
-        <link id="lt-manifest" rel="manifest" href="/ToT/manifest.webmanifest" />
+        <link
+            id="lt-icon"
+            rel="icon"
+            type="image/png"
+            sizes="192x192"
+            href="/ToT/icon-192.png?v=5"
+        />
+        <link
+            id="lt-touch-180"
+            rel="apple-touch-icon"
+            sizes="180x180"
+            href="/ToT/icon-180.png?v=5"
+        />
+        <link
+            id="lt-touch-192"
+            rel="apple-touch-icon"
+            sizes="192x192"
+            href="/ToT/icon-192.png?v=5"
+        />
+        <link
+            id="lt-manifest"
+            rel="manifest"
+            href="/ToT/manifest.webmanifest"
+        />
         <script>
             /* v76.771 主屏图标：设置 → 外观 → App 图标里选的（localStorage litot_app_icon）。默认小兔，选了 text 就换成 LiToT 文字。
          iOS 在「添加到主屏幕」那一刻读这几个链接，所以要在页面最开头就换好；已经加到主屏的不会变，要删掉重新添加。 */
@@ -31,15 +54,23 @@
                 try {
                     v = localStorage.getItem("litot_app_icon");
                 } catch (_) {}
-                if (v !== "text") return;
+                if (v !== "text" && v !== "dots") return;
                 var set = function (id, href) {
                     var el = document.getElementById(id);
                     if (el) el.setAttribute("href", href);
                 };
-                set("lt-icon", "/ToT/icon-text-192.png?v=3");
-                set("lt-touch-180", "/ToT/icon-text-180.png?v=3");
-                set("lt-touch-192", "/ToT/icon-text-192.png?v=3");
-                set("lt-manifest", "/ToT/manifest-text.webmanifest");
+                /* v77.466 波点小兔（'dots'）也能选 */
+                var p = v === "text" ? "/ToT/icon-text-" : "/ToT/icon-dots-",
+                    q = v === "text" ? ".png?v=3" : ".png?v=1";
+                set("lt-icon", p + "192" + q);
+                set("lt-touch-180", p + "180" + q);
+                set("lt-touch-192", p + "192" + q);
+                set(
+                    "lt-manifest",
+                    v === "text"
+                        ? "/ToT/manifest-text.webmanifest"
+                        : "/ToT/manifest-dots.webmanifest",
+                );
             })();
         </script>
         <title>LiToT</title>
@@ -148,7 +179,9 @@
                 box-sizing: border-box;
                 background: #f4f4f2;
                 color: #5a5a58;
-                font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", sans-serif;
+                font-family:
+                    -apple-system, BlinkMacSystemFont, "SF Pro Text",
+                    "PingFang SC", sans-serif;
                 z-index: 2147483000;
             }
             .litot-boot-inner {
@@ -243,18 +276,1049 @@
                 }
             }
         </style>
-        <script type="module" crossorigin src="/ToT/assets/app-2c902988.js"></script>
-        <link rel="modulepreload" crossorigin href="/ToT/assets/vendor-7bc51c32.js" />
-        <link rel="modulepreload" crossorigin href="/ToT/assets/vendor-react-3a46a5d3.js" />
-        <link rel="modulepreload" crossorigin href="/ToT/assets/vendor-motion-62fc1664.js" />
-        <link rel="modulepreload" crossorigin href="/ToT/assets/vendor-icons-e63d3118.js" />
-        <link rel="modulepreload" crossorigin href="/ToT/assets/vendor-leaflet-f4c2a8c5.js" />
-        <link rel="stylesheet" href="/ToT/assets/vendor-leaflet-4d8e306f.css" />
-        <link rel="stylesheet" href="/ToT/assets/index-fdd52a35.css" />
+        <!-- v77.446 · 打字过场（群主定为新的默认启动动画；设置 → 美化 → 加载动画 可以换回小兔）。
+         直角复古小窗口 + 打字（颜文字黑、其余浅灰）+ 盲文点阵小兔（src/lib/brailleArt.js 同一份，test 核对一致）。
+         画在 #root 外面（React 渲染会整块替换 #root，放里面一渲染就没了）；App 启动后（__litotBooted）进度走满、窗口收成一条线、淡出移除。
+         #root 里的静态小兔照旧留着（没启动的判据靠它），只是这时藏起来。点一下过场 = 跳过。
+         更新恢复那几页（updateView）在这个模式下也画进这个窗口里。不加任何依赖或外链。 -->
+        <style>
+            html.lt-typing #root .litot-boot {
+                visibility: hidden;
+            }
+            #lt-intro {
+                position: fixed;
+                inset: 0;
+                z-index: 2147483100;
+                background: #fff;
+                color: #3a3a3a;
+                font-family:
+                    "Helvetica Neue",
+                    Helvetica,
+                    -apple-system,
+                    "PingFang SC",
+                    sans-serif;
+                -webkit-font-smoothing: antialiased;
+                transition: opacity 0.45s ease;
+                -webkit-user-select: none;
+                -moz-user-select: none;
+                user-select: none;
+            }
+            #lt-intro.gone {
+                opacity: 0;
+                pointer-events: none;
+            }
+            #lt-intro .q {
+                position: absolute;
+                left: 28px;
+                top: calc(76px + env(safe-area-inset-top));
+                margin: 0;
+                font:
+                    11px/1.9 "SF Mono",
+                    ui-monospace,
+                    Menlo,
+                    monospace;
+                color: #9a9a9a;
+                letter-spacing: 0.02em;
+            }
+            #lt-intro .q .c {
+                color: #cfcfcf;
+            }
+            #lt-intro .q i {
+                font:
+                    400 14px/1 "Didot",
+                    "Bodoni 72",
+                    "Baskerville",
+                    "Times New Roman",
+                    Georgia,
+                    serif;
+                font-style: normal;
+                color: #7a7a7a;
+                letter-spacing: 0.02em;
+                padding: 0 1px;
+            }
+            #lt-intro .sg {
+                position: absolute;
+                right: 28px;
+                bottom: calc(64px + env(safe-area-inset-bottom));
+                text-align: right;
+            }
+            #lt-intro .sg b {
+                display: block;
+                font:
+                    400 20px/1 "Didot",
+                    "Bodoni 72",
+                    "Baskerville",
+                    "Times New Roman",
+                    Georgia,
+                    serif;
+                letter-spacing: 0.06em;
+                color: #8a8a8a;
+            }
+            #lt-intro .sg small {
+                display: block;
+                margin-top: 8px;
+                font:
+                    10.5px/1.4 "SF Mono",
+                    ui-monospace,
+                    Menlo,
+                    monospace;
+                letter-spacing: 0.06em;
+                color: #9a9a9a;
+            }
+            #lt-intro .sg .c {
+                color: #cfcfcf;
+            }
+            #lt-intro .gh {
+                position: absolute;
+                pointer-events: none;
+            }
+            #lt-intro .gh.tr {
+                right: -34px;
+                top: calc(122px + env(safe-area-inset-top));
+                width: 168px;
+                height: 104px;
+            }
+            #lt-intro .gh.bl {
+                left: -14px;
+                bottom: calc(112px + env(safe-area-inset-bottom));
+                width: 186px;
+                height: 118px;
+            }
+            #lt-intro .gw {
+                position: absolute;
+                inset: 0;
+                border: 1px solid #e3e3e3;
+                background: #fff;
+            }
+            #lt-intro .gw.bk {
+                transform: translate(-10px, 10px);
+                border-color: #ededed;
+            }
+            #lt-intro .gb {
+                position: absolute;
+                left: 6px;
+                right: 6px;
+                top: 6px;
+                height: 16px;
+                display: flex;
+                gap: 4px;
+            }
+            #lt-intro .gb i {
+                width: 16px;
+                border: 1px solid #e3e3e3;
+            }
+            #lt-intro .gb b {
+                flex: 1;
+                border: 1px solid #e3e3e3;
+            }
+            #lt-intro .gbow {
+                position: absolute;
+                left: 24px;
+                top: 34px;
+                line-height: 0;
+            }
+            #lt-intro .gl {
+                position: absolute;
+                left: 14px;
+                right: 40px;
+                bottom: 16px;
+                height: 4px;
+                background: radial-gradient(
+                        circle,
+                        #dedede 1px,
+                        transparent 1.3px
+                    )
+                    0 50%/6px 4px repeat-x;
+            }
+            #lt-intro .w {
+                position: absolute;
+                left: 50%;
+                top: 50%;
+                width: min(326px, calc(100% - 44px));
+                transform: translate(-50%, -46%);
+                opacity: 0;
+                background: #fff;
+                box-shadow:
+                    0 0 0 1px #e4e4e4,
+                    0 10px 30px rgba(0, 0, 0, 0.05);
+                transition:
+                    transform 0.55s cubic-bezier(0.2, 0.9, 0.25, 1.08),
+                    opacity 0.35s;
+            }
+            #lt-intro.on .w {
+                transform: translate(-50%, -50%);
+                opacity: 1;
+            }
+            #lt-intro .w.x {
+                animation: lt-crt 0.5s cubic-bezier(0.6, 0, 0.4, 1) forwards;
+            }
+            @keyframes lt-crt {
+                0% {
+                    transform: translate(-50%, -50%);
+                }
+                55% {
+                    transform: translate(-50%, -50%) scale(1, 0.01);
+                }
+                100% {
+                    transform: translate(-50%, -50%) scale(0, 0.01);
+                    opacity: 0;
+                }
+            }
+            #lt-intro .bar {
+                display: flex;
+                gap: 6px;
+                padding: 8px;
+            }
+            #lt-intro .sq {
+                flex: none;
+                width: 30px;
+                height: 30px;
+                display: grid;
+                place-items: center;
+                background: #e6e6e6;
+                font:
+                    500 13px/1 "SF Mono",
+                    ui-monospace,
+                    Menlo,
+                    monospace;
+            }
+            #lt-intro .tt {
+                flex: 1;
+                min-width: 0;
+                height: 30px;
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                padding: 0 12px;
+                background: #f3f3f3;
+                font:
+                    12px/1 "SF Mono",
+                    ui-monospace,
+                    Menlo,
+                    monospace;
+                letter-spacing: 0.04em;
+            }
+            #lt-intro .tt em {
+                font-style: normal;
+                font-size: 11px;
+                color: #5a5a5a;
+                letter-spacing: 0;
+                white-space: nowrap;
+            }
+            #lt-intro .dt {
+                height: 14px;
+                background-image:
+                    radial-gradient(circle, #d2d2d2 1.6px, transparent 1.9px),
+                    radial-gradient(circle, #d2d2d2 1.6px, transparent 1.9px);
+                background-size: 12px 14px;
+                background-position:
+                    0 -3.5px,
+                    6px 3.5px;
+            }
+            #lt-intro .mq {
+                overflow: hidden;
+                padding: 7px 0;
+                border-bottom: 1px solid #e4e4e4;
+            }
+            #lt-intro .mq div {
+                display: inline-flex;
+                gap: 16px;
+                padding-left: 16px;
+                white-space: nowrap;
+                font:
+                    600 10px/1 "Helvetica Neue",
+                    -apple-system,
+                    sans-serif;
+                letter-spacing: 0.24em;
+                color: #9a9a9a;
+                animation: lt-mq 14s linear infinite;
+            }
+            #lt-intro .mq i {
+                font-style: normal;
+                color: #c8c8c8;
+            }
+            @keyframes lt-mq {
+                to {
+                    transform: translateX(-50%);
+                }
+            }
+            #lt-intro .bd {
+                position: relative;
+                padding: 22px 20px 20px;
+                min-height: 200px;
+            }
+            #lt-intro .no {
+                font:
+                    11px/1 "SF Mono",
+                    ui-monospace,
+                    Menlo,
+                    monospace;
+                color: #9a9a9a;
+                letter-spacing: 0.06em;
+            }
+            #lt-intro .no mark {
+                background: linear-gradient(transparent 50%, #e9e9e9 50%);
+                color: #3a3a3a;
+                padding: 0 2px;
+            }
+            #lt-intro .ty {
+                margin-top: 16px;
+                min-height: 2.3em;
+                font-size: 27px;
+                line-height: 1.16;
+                letter-spacing: -0.02em;
+                font-weight: 400;
+            }
+            #lt-intro .ty .g {
+                color: #c8c8c8;
+            }
+            #lt-intro .cur {
+                display: inline-block;
+                width: 1.5px;
+                height: 1.02em;
+                margin-left: 2px;
+                vertical-align: -0.17em;
+                background: #3a3a3a;
+            }
+            #lt-intro .cur.i {
+                animation: lt-blink 1s steps(1) infinite;
+            }
+            @keyframes lt-blink {
+                50% {
+                    opacity: 0;
+                }
+            }
+            #lt-intro .zh {
+                margin-top: 14px;
+                padding-right: 110px;
+                min-height: 16px;
+                font:
+                    11.5px/16px -apple-system,
+                    "PingFang SC",
+                    sans-serif;
+                color: #9a9a9a;
+                letter-spacing: 0.08em;
+            }
+            #lt-intro .bn {
+                position: absolute;
+                right: 18px;
+                bottom: 16px;
+                line-height: 0;
+            }
+            #lt-intro .ht {
+                position: absolute;
+                right: 22px;
+                top: 20px;
+                width: 2px;
+                height: 2px;
+            }
+            #lt-intro .btn {
+                display: none;
+                margin-top: 16px;
+                width: calc(100% - 110px);
+                height: 40px;
+                border: 1px solid #3a3a3a;
+                border-radius: 0;
+                background: #3a3a3a;
+                color: #fff;
+                font:
+                    600 13px/1 -apple-system,
+                    "PingFang SC",
+                    sans-serif;
+                letter-spacing: 0.12em;
+            }
+            #lt-intro.manual .btn {
+                display: block;
+            }
+            #lt-intro .ft {
+                display: flex;
+                align-items: center;
+                gap: 10px;
+                padding: 12px 20px 14px;
+                border-top: 1px solid #e4e4e4;
+                font:
+                    10px/1 "SF Mono",
+                    ui-monospace,
+                    Menlo,
+                    monospace;
+                letter-spacing: 0.14em;
+                color: #9a9a9a;
+            }
+            #lt-intro .tk {
+                position: relative;
+                flex: 1;
+                height: 6px;
+                background: radial-gradient(
+                        circle,
+                        #e6e6e6 1.5px,
+                        transparent 1.8px
+                    )
+                    0 50%/7px 6px repeat-x;
+            }
+            #lt-intro .fl {
+                position: absolute;
+                top: 0;
+                bottom: 0;
+                left: 0;
+                width: 0;
+                background: radial-gradient(
+                        circle,
+                        #3a3a3a 1.5px,
+                        transparent 1.8px
+                    )
+                    0 50%/7px 6px repeat-x;
+                transition: width 0.45s ease;
+            }
+            #lt-intro .pc {
+                width: 30px;
+                text-align: right;
+                color: #3a3a3a;
+            }
+            /* 普通版（默认）：C 代码风等宽字，一种颜色，前面灰色提示符，方块光标 */
+            #lt-intro.plain .ty {
+                font:
+                    400 22px/1.3 "SF Mono",
+                    ui-monospace,
+                    Menlo,
+                    monospace;
+                letter-spacing: 0;
+            }
+            #lt-intro.plain .ty::before {
+                content: "> ";
+                color: #c8c8c8;
+            }
+            #lt-intro.plain .ty .g {
+                color: #3a3a3a;
+            }
+            #lt-intro.plain .cur {
+                width: 0.6em;
+                height: 1.05em;
+                vertical-align: -0.2em;
+                margin-left: 1px;
+            }
+            @media (prefers-reduced-motion: reduce) {
+                #lt-intro .cur.i,
+                #lt-intro .mq div {
+                    animation: none;
+                }
+                #lt-intro .w {
+                    transition: none;
+                }
+            }
+        </style>
+        <script
+            type="module"
+            crossorigin
+            src="/ToT/assets/app-8da4ef6d.js"
+        ></script>
+        <link
+            rel="modulepreload"
+            crossorigin
+            href="/ToT/assets/vendor-eedc30bc.js"
+        />
+        <link
+            rel="modulepreload"
+            crossorigin
+            href="/ToT/assets/vendor-react-95fb27ea.js"
+        />
+        <link
+            rel="modulepreload"
+            crossorigin
+            href="/ToT/assets/vendor-motion-cedbdf27.js"
+        />
+        <link
+            rel="modulepreload"
+            crossorigin
+            href="/ToT/assets/vendor-icons-9b064e5e.js"
+        />
+        <link
+            rel="modulepreload"
+            crossorigin
+            href="/ToT/assets/vendor-leaflet-2a0c090c.js"
+        />
+        <link
+            rel="preload"
+            as="style"
+            href="/ToT/assets/vendor-leaflet-4d8e306f.css"
+            data-lt-css
+            onload="
+                this.onload = null;
+                this.rel = 'stylesheet';
+            "
+            onerror="
+                this.onerror = null;
+                this.rel = 'stylesheet';
+            "
+        />
+        <noscript
+            ><link
+                rel="stylesheet"
+                href="/ToT/assets/vendor-leaflet-4d8e306f.css"
+        /></noscript>
+        <link
+            rel="preload"
+            as="style"
+            href="/ToT/assets/index-00c0b99e.css"
+            data-lt-css
+            onload="
+                this.onload = null;
+                this.rel = 'stylesheet';
+            "
+            onerror="
+                this.onerror = null;
+                this.rel = 'stylesheet';
+            "
+        />
+        <noscript
+            ><link rel="stylesheet" href="/ToT/assets/index-00c0b99e.css"
+        /></noscript>
     </head>
     <body>
+        <!-- v77.466 群主：选了打字过场，打开还是先出小兔「正在载入」再出打字（两段）；也不要「先藏起来」那种做法（会空白）。
+         根源：打字过场的样式和脚本都写在 #root 后面，手机先把 #root 里的小兔画出来，脚本跑到才换。
+         改：样式放进 <head>，起过场的脚本挪到 <body> 一开头（#root 之前）—— 页面画出来的第一帧就是选的那一套过场，小兔那套不会先出来。 -->
+        <script>
+            (function () {
+                /* 数据：和 src/lib/brailleArt.js 一字不差（test 核对） */
+                var BR = {
+                    open: [
+                        "⠀⠀⠀⠀⠀⠀⣀⣤⣤⡀⠀⠀⠀⣀⣤⣄⡀",
+                        "⠀⠀⠀⠀⠀⣰⠃⠀⠀⠹⡄⠀⡼⠁⠀⠀⢳",
+                        "⠀⠀⠀⠀⠀⣿⠀⠀⠀⠀⢿⣸⠃⠀⠀⠀⢸⡇",
+                        "⠀⠀⠀⠀⠀⣿⠀⠀⠀⠀⢸⣿⠀⠀⠀⠀⣸",
+                        "⠀⠀⠀⠀⠀⢸⡄⠀⠀⠀⢸⣿⠀⠀⠀⢀⡏",
+                        "⠀⠀⠀⢀⣠⠴⠓⠀⠀⠀⠈⠉⠀⠀⠀⠘⠧⣄⡀",
+                        "⠀⢀⡴⠋⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠙⢦⡀",
+                        "⢀⡞⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⢳⡀",
+                        "⢸⡇⠀⠀⠀⠀⢰⣶⠀⠀⠀⠀⠀⠀⣶⡆⠀⠀⠀⠀⢸⡇",
+                        "⠘⣧⠀⠀⠀⠀⠀⠀⠀⣆⣠⣄⣰⠀⠀⠀⠀⠀⠀⠀⣼⠃",
+                        "⠀⠈⠳⣤⣀⠀⠀⠀⠀⠀⠁⠈⠀⠀⠀⠀⠀⣀⣤⠞⠁",
+                        "⠀⠀⠀⠀⠉⠙⠓⠲⠶⠶⠶⠶⠶⠶⠖⠚⠋⠉",
+                    ],
+                    blink: [
+                        "⠀⠀⠀⠀⠀⠀⣀⣤⣤⡀⠀⠀⠀⣀⣤⣄⡀",
+                        "⠀⠀⠀⠀⠀⣰⠃⠀⠀⠹⡄⠀⡼⠁⠀⠀⢳",
+                        "⠀⠀⠀⠀⠀⣿⠀⠀⠀⠀⢿⣸⠃⠀⠀⠀⢸⡇",
+                        "⠀⠀⠀⠀⠀⣿⠀⠀⠀⠀⢸⣿⠀⠀⠀⠀⣸",
+                        "⠀⠀⠀⠀⠀⢸⡄⠀⠀⠀⢸⣿⠀⠀⠀⢀⡏",
+                        "⠀⠀⠀⢀⣠⠴⠓⠀⠀⠀⠈⠉⠀⠀⠀⠘⠧⣄⡀",
+                        "⠀⢀⡴⠋⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠙⢦⡀",
+                        "⢀⡞⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⢳⡀",
+                        "⢸⡇⠀⠀⠀⢀⣤⣤⡄⠀⠀⠀⠀⢠⣤⣤⡀⠀⠀⠀⢸⡇",
+                        "⠘⣧⠀⠀⠀⠀⠀⠀⠀⣆⣠⣄⣰⠀⠀⠀⠀⠀⠀⠀⣼⠃",
+                        "⠀⠈⠳⣤⣀⠀⠀⠀⠀⠀⠁⠈⠀⠀⠀⠀⠀⣀⣤⠞⠁",
+                        "⠀⠀⠀⠀⠉⠙⠓⠲⠶⠶⠶⠶⠶⠶⠖⠚⠋⠉",
+                    ],
+                    happy: [
+                        "⠀⠀⠀⠀⠀⠀⣀⣤⣤⡀⠀⠀⠀⣀⣤⣄⡀",
+                        "⠀⠀⠀⠀⠀⣰⠃⠀⠀⠹⡄⠀⡼⠁⠀⠀⢳",
+                        "⠀⠀⠀⠀⠀⣿⠀⠀⠀⠀⢿⣸⠃⠀⠀⠀⢸⡇",
+                        "⠀⠀⠀⠀⠀⣿⠀⠀⠀⠀⢸⣿⠀⠀⠀⠀⣸",
+                        "⠀⠀⠀⠀⠀⢸⡄⠀⠀⠀⢸⣿⠀⠀⠀⢀⡏",
+                        "⠀⠀⠀⢀⣠⠴⠓⠀⠀⠀⠈⠉⠀⠀⠀⠘⠧⣄⡀",
+                        "⠀⢀⡴⠋⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠙⢦⡀",
+                        "⢀⡞⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⢳⡀",
+                        "⢸⡇⠀⠀⠀⢀⡴⠶⡄⠀⠀⠀⠀⢠⠶⢦⡀⠀⠀⠀⢸⡇",
+                        "⠘⣧⠀⠀⠀⠀⠀⠀⠁⣆⣠⣄⣰⠈⠀⠀⠀⠀⠀⠀⣼⠃",
+                        "⠀⠈⠳⣤⣀⠀⠀⠀⠀⠀⠁⠈⠀⠀⠀⠀⠀⣀⣤⠞⠁",
+                        "⠀⠀⠀⠀⠉⠙⠓⠲⠶⠶⠶⠶⠶⠶⠖⠚⠋⠉",
+                    ],
+                };
+                var BOW = [
+                    "⠀⣠⠖⠛⠛⠒⠶⢤⡀⠀⠀⠀⠀⠀⠀⢀⡤⠶⠒⠛⠛⠲⣄",
+                    "⠀⢿⠀⠀⠉⠓⠲⢤⣉⡳⣄⣀⣀⣠⢞⣉⡤⠖⠚⠉⠀⠀⡿",
+                    "⠀⠈⠓⠦⣄⣀⡀⠀⠈⠉⣿⣿⣿⣿⠉⠁⠀⢀⣀⣠⠴⠚⠁",
+                    "⠀⠀⠀⠀⠀⠈⠉⠉⠉⢉⡽⢻⡟⢯⡉⠉⠉⠉⠁",
+                    "⠀⠀⠀⠀⠀⠀⠀⠀⣠⠎⣠⠏⠹⣄⠱⣄",
+                    "⠀⠀⠀⠀⠀⢀⡤⠚⠁⡴⠃⠀⠀⠘⢦⠈⠓⢤⡀",
+                    "⠀⠀⠀⠀⠴⠯⡄⣠⠞⠀⠀⠀⠀⠀⠀⠳⣄⢠⠽⠆",
+                    "⠀⠀⠀⠀⠀⠘⠛⠁⠀⠀⠀⠀⠀⠀⠀⠀⠈⠛⠃",
+                ];
+                /* 群主定：默认是普通打字（C 代码风等宽字、一种颜色、前面灰色提示符）。
+           带颜文字的那版（颜文字黑、其余浅灰）留作草稿备份：KAO 改成 true 就是它 */
+                var KAO = false;
+                var COPY = KAO
+                    ? {
+                          load: [
+                              "loading.txt",
+                              "01",
+                              "please",
+                              "wait",
+                              "n[o.o]w l[o.o]ading",
+                              "正在载入",
+                          ],
+                          update: [
+                              "update.txt",
+                              "00",
+                              "now",
+                              "updating",
+                              "[u_u]pdating, [o.o]ne m[o.o]ment",
+                              "",
+                          ],
+                          manual: [
+                              "update.txt",
+                              "00",
+                              "not",
+                              "finished",
+                              "[T_T] n[o.o]t finished",
+                              "",
+                          ],
+                      }
+                    : {
+                          load: [
+                              "loading.txt",
+                              "01",
+                              "please",
+                              "wait",
+                              "now loading...",
+                              "正在载入",
+                          ],
+                          update: [
+                              "update.txt",
+                              "00",
+                              "now",
+                              "updating",
+                              "updating...",
+                              "",
+                          ],
+                          manual: [
+                              "update.txt",
+                              "00",
+                              "not",
+                              "finished",
+                              "update not finished.",
+                              "",
+                          ],
+                      };
+                /* 盲文点字 → SVG 小圆点（不靠字体：有的字体会把没凸起的点也画成浅灰小圈，iOS 用哪个字体也说不准）。
+           和 src/lib/brailleArt.js 的 brailleSvg 同一个算法 */
+                var BITS = [
+                    [0x1, 0, 0],
+                    [0x2, 0, 1],
+                    [0x4, 0, 2],
+                    [0x40, 0, 3],
+                    [0x8, 1, 0],
+                    [0x10, 1, 1],
+                    [0x20, 1, 2],
+                    [0x80, 1, 3],
+                ];
+                function brSvg(rows, p, r, color, cols, lines) {
+                    var w = cols || 0,
+                        c = "";
+                    for (var y = 0; y < rows.length; y++) {
+                        var row = rows[y];
+                        if (row.length > w) w = row.length;
+                        for (var x = 0; x < row.length; x++) {
+                            var v = row.charCodeAt(x) - 0x2800;
+                            if (v <= 0) continue;
+                            for (var b = 0; b < 8; b++)
+                                if (v & BITS[b][0])
+                                    c +=
+                                        '<circle cx="' +
+                                        (
+                                            (x * 2 + BITS[b][1]) * p +
+                                            p / 2
+                                        ).toFixed(2) +
+                                        '" cy="' +
+                                        (
+                                            (y * 4 + BITS[b][2]) * p +
+                                            p / 2
+                                        ).toFixed(2) +
+                                        '" r="' +
+                                        r +
+                                        '"/>';
+                        }
+                    }
+                    return (
+                        '<svg width="' +
+                        (w * 2 * p).toFixed(1) +
+                        '" height="' +
+                        ((lines || rows.length) * 4 * p).toFixed(1) +
+                        '" fill="' +
+                        color +
+                        '" aria-hidden="true">' +
+                        c +
+                        "</svg>"
+                    );
+                }
+                var style = null;
+                try {
+                    style = localStorage.getItem("litot_boot_style");
+                } catch (_) {}
+                var el,
+                    $ = {},
+                    run = 0,
+                    chars = [],
+                    face = "open",
+                    booted = false,
+                    finishing = false,
+                    mode = "",
+                    onDone = null;
+
+                function build() {
+                    if (el) return;
+                    el = document.createElement("div");
+                    el.id = "lt-intro";
+                    if (!KAO) el.className = "plain";
+                    el.setAttribute("role", "status");
+                    el.setAttribute("aria-live", "polite");
+                    var mq = [
+                            "NOW LOADING",
+                            "LITOT",
+                            "PLEASE WAIT",
+                            "ONE MOMENT",
+                        ],
+                        m = "";
+                    for (var r = 0; r < 2; r++)
+                        for (var i = 0; i < mq.length; i++)
+                            m += "<i>✦</i><span>" + mq[i] + "</span>";
+                    el.innerHTML =
+                        '<p class="q"><span class="c">// </span>loading, one <i>moment</i><br><span class="c">&gt; </span>everything is on its way<span class="c">_</span></p>' +
+                        '<div class="gh tr"><div class="gw bk"></div><div class="gw"><span class="gb"><i></i><b></b></span><span class="gbow"></span></div></div>' +
+                        '<div class="gh bl"><div class="gw"><span class="gb"><i></i><b></b></span><span class="gl"></span></div></div>' +
+                        '<div class="w"><div class="bar"><span class="sq">-</span><span class="tt"><span class="fn"></span><em class="kao">( •ω• )</em></span></div>' +
+                        '<div class="dt"></div><div class="mq"><div>' +
+                        m +
+                        "</div></div>" +
+                        '<div class="bd"><div class="no"></div><div class="ty"></div><div class="zh"></div><button type="button" class="btn">重新载入最新版</button><span class="bn"></span><i class="ht"></i></div>' +
+                        '<div class="ft"><span>LOADING</span><span class="tk"><span class="fl"></span></span><span class="pc">0%</span></div></div>' +
+                        '<div class="sg"><b>LiToT</b><small><span class="c">/* </span>build 77.918<span class="c"> */</span></small></div>';
+                    [
+                        "sq",
+                        "fn",
+                        "kao",
+                        "no",
+                        "ty",
+                        "zh",
+                        "bn",
+                        "fl",
+                        "pc",
+                        "w",
+                        "btn",
+                        "gbow",
+                        "ht",
+                    ].forEach(function (k) {
+                        $[k] = el.querySelector("." + k);
+                    });
+                    $.gbow.innerHTML = brSvg(BOW, 2.2, 0.75, "#cdcdcd");
+                    /* 像素描边小爱心 */
+                    var H = [
+                            ".XX.XX.",
+                            "X..X..X",
+                            "X.....X",
+                            ".X...X.",
+                            "..X.X..",
+                            "...X...",
+                        ],
+                        sh = [];
+                    for (var y = 0; y < H.length; y++)
+                        for (var x = 0; x < 7; x++)
+                            if (H[y].charAt(x) === "X")
+                                sh.push(x * 2 + "px " + y * 2 + "px 0 #3a3a3a");
+                    $.ht.style.boxShadow = sh.join(",");
+                    el.addEventListener("click", function (e) {
+                        if (e.target === $.btn) return;
+                        if (booted || mode === "preview") close(true);
+                    });
+                    document.body.appendChild(el);
+                    setInterval(function () {
+                        var q = "-\\|/";
+                        $.sq.textContent = q.charAt(
+                            (q.indexOf($.sq.textContent) + 1) % 4,
+                        );
+                    }, 140);
+                }
+                function wait(ms, id) {
+                    return new Promise(function (ok, no) {
+                        setTimeout(function () {
+                            id === run ? ok() : no("stop");
+                        }, ms);
+                    });
+                }
+                function rnd(a, b) {
+                    return a + Math.random() * (b - a);
+                }
+                function draw(idle) {
+                    var h = "";
+                    for (var i = 0; i < chars.length; i++)
+                        h +=
+                            '<span class="' +
+                            (chars[i].k ? "k" : "g") +
+                            '">' +
+                            chars[i].ch +
+                            "</span>";
+                    $.ty.innerHTML =
+                        h +
+                        '<span class="cur' +
+                        (idle ? " i" : "") +
+                        '"></span>';
+                }
+                function parse(s) {
+                    var o = [],
+                        k = false;
+                    for (var i = 0; i < s.length; i++) {
+                        var ch = s.charAt(i);
+                        if (ch === "[") {
+                            k = true;
+                            continue;
+                        }
+                        if (ch === "]") {
+                            k = false;
+                            continue;
+                        }
+                        o.push({ ch: ch, k: k });
+                    }
+                    return o;
+                }
+                function bun(f) {
+                    face = f;
+                    $.bn.innerHTML = brSvg(
+                        BR[f === "sleep" ? "blink" : f],
+                        2.3,
+                        0.82,
+                        "#4a4a4a",
+                        22,
+                    );
+                }
+                function prog(p) {
+                    $.fl.style.width = p + "%";
+                    $.pc.textContent = p + "%";
+                }
+                function head(c) {
+                    $.fn.textContent = c[0];
+                    $.no.innerHTML =
+                        c[1] +
+                        ".&nbsp;&nbsp;( <mark>" +
+                        c[2] +
+                        "</mark> " +
+                        c[3] +
+                        " )";
+                }
+                function type(s, id, fast) {
+                    var list = parse(s),
+                        i = 0;
+                    return new Promise(function (ok, no) {
+                        (function step() {
+                            if (id !== run) return no("stop");
+                            if (i >= list.length) {
+                                draw(true);
+                                return ok();
+                            }
+                            var c = list[i++],
+                                p = chars[chars.length - 1];
+                            chars.push(c);
+                            draw(false);
+                            var t = fast
+                                ? 28
+                                : c.ch === " "
+                                  ? rnd(60, 100)
+                                  : rnd(60, 115);
+                            if (!fast && c.k && !(p && p.k)) t += rnd(150, 240);
+                            setTimeout(step, t);
+                        })();
+                    });
+                }
+                function erase(id, fast) {
+                    return wait(fast ? 120 : 650, id).then(function () {
+                        return new Promise(function (ok, no) {
+                            (function step() {
+                                if (id !== run) return no("stop");
+                                if (!chars.length) {
+                                    draw(true);
+                                    return ok();
+                                }
+                                chars.pop();
+                                draw(false);
+                                setTimeout(step, fast ? 12 : 26);
+                            })();
+                        });
+                    });
+                }
+                function life(id) {
+                    wait(rnd(1400, 2400), id)
+                        .then(function () {
+                            if (face === "open") {
+                                bun("blink");
+                                return wait(140, id).then(function () {
+                                    bun("open");
+                                });
+                            }
+                        })
+                        .then(
+                            function () {
+                                life(id);
+                            },
+                            function () {},
+                        );
+                }
+                function printBunny(id) {
+                    var rows = BR.blink,
+                        r = 0;
+                    return new Promise(function (ok, no) {
+                        (function step() {
+                            if (id !== run) return no("stop");
+                            r++;
+                            $.bn.innerHTML = brSvg(
+                                rows.slice(0, r),
+                                2.3,
+                                0.82,
+                                "#4a4a4a",
+                                22,
+                                rows.length,
+                            );
+                            if (r >= rows.length) {
+                                face = "sleep";
+                                return ok();
+                            }
+                            setTimeout(step, 32);
+                        })();
+                    });
+                }
+                function show() {
+                    build();
+                    el.classList.remove("gone", "manual");
+                    $.w.classList.remove("x");
+                    chars = [];
+                    draw(true);
+                    $.zh.textContent = "";
+                    prog(0);
+                    requestAnimationFrame(function () {
+                        el.classList.add("on");
+                    });
+                }
+                function close(quick) {
+                    if (!el || finishing === "closing") return;
+                    finishing = "closing";
+                    run++;
+                    var rm = function () {
+                        if (el && el.parentNode) el.parentNode.removeChild(el);
+                        el = null;
+                        finishing = false;
+                        document.documentElement.classList.remove("lt-typing");
+                        if (onDone) {
+                            var f = onDone;
+                            onDone = null;
+                            f();
+                        }
+                    };
+                    if (quick) {
+                        el.classList.add("gone");
+                        setTimeout(rm, 460);
+                        return;
+                    }
+                    $.w.classList.add("x");
+                    setTimeout(function () {
+                        el && el.classList.add("gone");
+                    }, 420);
+                    setTimeout(rm, 900);
+                }
+                /* 打开 App：只有「载入」这一段（群主：进入 → 载入 → 就绪三段太长，一类场合对应一段就好）。
+           小兔打印出来、打一行字，等 App 好了进度走满、关窗 */
+                function boot() {
+                    var id = ++run;
+                    if (mode !== "preview") mode = "boot";
+                    show();
+                    head(COPY.load);
+                    bun("blink");
+                    $.kao.textContent = "( •ω• )";
+                    wait(150, id)
+                        .then(function () {
+                            return printBunny(id);
+                        })
+                        .then(function () {
+                            bun("open");
+                            life(id);
+                            prog(20);
+                            return type(COPY.load[4], id, booted);
+                        })
+                        .then(function () {
+                            $.zh.textContent = COPY.load[5];
+                            return until(id);
+                        })
+                        .then(function () {
+                            prog(100);
+                            return wait(380, id);
+                        })
+                        .then(function () {
+                            close(false);
+                        })
+                        .catch(function () {});
+                }
+                /* 等 App 好：进度慢慢往 90 爬 */
+                function until(id) {
+                    return new Promise(function (ok, no) {
+                        (function step() {
+                            if (id !== run) return no("stop");
+                            if (booted) return ok();
+                            var p = parseInt($.pc.textContent, 10) || 0;
+                            if (p < 90) prog(p + 1);
+                            setTimeout(step, 150);
+                        })();
+                    });
+                }
+                /* App 启动好了（index.html 的恢复协调器在 __litotBooted 里调） */
+                function done() {
+                    booted = true;
+                    if (!el) return;
+                    if (mode === "status") close(true);
+                    /* 最多再给 4 秒收尾，过了直接撤（无论如何不能挡住 App） */
+                    setTimeout(function () {
+                        if (el && mode === "boot") close(true);
+                    }, 4000);
+                }
+                /* 更新恢复那几页：title / note 是原来那套中文 */
+                function status(stage, title, note, manual, retry) {
+                    var id = ++run;
+                    mode = "status";
+                    show();
+                    var c = manual ? COPY.manual : COPY.update;
+                    head(c);
+                    bun(manual ? "blink" : "open");
+                    el.classList.toggle("manual", !!manual);
+                    $.btn.onclick = retry || null;
+                    $.zh.textContent = title + (note ? " · " + note : "");
+                    prog(
+                        stage === "checking"
+                            ? 20
+                            : stage === "loading"
+                              ? 60
+                              : stage === "finishing"
+                                ? 100
+                                : 0,
+                    );
+                    type(c[4], id, true).catch(function () {});
+                }
+                /* 设置里的预览：和打开 App 时一样，假装 App 2.6 秒后好了 */
+                function preview() {
+                    booted = false;
+                    mode = "preview";
+                    boot();
+                    setTimeout(function () {
+                        booted = true;
+                    }, 2600);
+                }
+                window.__ltIntro = {
+                    done: done,
+                    status: status,
+                    preview: preview,
+                    on: style !== "bunny",
+                };
+                if (style === "bunny") return;
+                try {
+                    document.documentElement.classList.add("lt-typing");
+                    boot();
+                } catch (_) {
+                    document.documentElement.classList.remove("lt-typing");
+                }
+            })();
+        </script>
         <div id="root">
-            <div id="litot-boot" class="litot-boot" role="status" aria-live="polite">
+            <div
+                id="litot-boot"
+                class="litot-boot"
+                role="status"
+                aria-live="polite"
+            >
                 <div class="litot-boot-inner">
                     <svg
                         class="lt-bunny is-alive"
@@ -294,8 +1358,20 @@
                                     d="M60 57 C87 57 101 71 101 87 C101 103 84 111 60 111 C36 111 19 103 19 87 C19 71 33 57 60 57 Z"
                                 />
                             </g>
-                            <ellipse class="lt-bunny-eye" cx="44" cy="88" rx="3.1" ry="3.3" />
-                            <ellipse class="lt-bunny-eye" cx="76" cy="88" rx="3.1" ry="3.3" />
+                            <ellipse
+                                class="lt-bunny-eye"
+                                cx="44"
+                                cy="88"
+                                rx="3.1"
+                                ry="3.3"
+                            />
+                            <ellipse
+                                class="lt-bunny-eye"
+                                cx="76"
+                                cy="88"
+                                rx="3.1"
+                                ry="3.3"
+                            />
                             <path
                                 class="lt-bunny-mouth"
                                 d="M54.6 94.6 C56.4 97.4 58.2 97.5 60 94.9 C61.8 97.5 63.6 97.4 65.4 94.6"
@@ -303,9 +1379,15 @@
                         </g>
                     </svg>
                     <div class="litot-boot-shadow" aria-hidden="true"></div>
-                    <div class="litot-boot-title" id="litot-boot-title">正在载入</div>
-                    <div class="litot-boot-note" id="litot-boot-note">LiToT</div>
-                    <div class="litot-boot-dots" aria-hidden="true"><i></i><i></i><i></i></div>
+                    <div class="litot-boot-title" id="litot-boot-title">
+                        正在载入
+                    </div>
+                    <div class="litot-boot-note" id="litot-boot-note">
+                        LiToT
+                    </div>
+                    <div class="litot-boot-dots" aria-hidden="true">
+                        <i></i><i></i><i></i>
+                    </div>
                 </div>
             </div>
         </div>
@@ -320,7 +1402,8 @@
                     n.textContent = "正在载入";
                 }
                 window.setTimeout(function () {
-                    if (document.getElementById("litot-boot")) n.textContent = "网络有点慢，还在载入";
+                    if (document.getElementById("litot-boot"))
+                        n.textContent = "网络有点慢，还在载入";
                 }, 5000);
             })();
         </script>
@@ -340,7 +1423,7 @@
            换成 localStorage：**同一个 SW 版本这辈子只受控刷新一次**。 */
                 var KEY = "__litot_pwa_recovery_v4";
                 /* v76.812 这个页面自己属于哪一版（和下面 register 的地址是同一个，升版时两处一起改） */
-                var SW_URL = "/ToT/sw.js?v=77.259-tot-pages1";
+                var SW_URL = "/ToT/sw.js?v=77.918";
                 var PAGE_SW_VERSION = "v" + SW_URL.split("v=")[1];
                 var HANDLED_SW_KEY = "__litot_sw_handled_version_v2";
                 var running = false;
@@ -399,8 +1482,10 @@
                         '<div class="litot-boot" role="status" aria-live="polite">' +
                         '<div class="litot-boot-inner">' +
                         (manual
-                            ? bunny.replace(" is-alive", "") + '<div style="height:22px"></div>'
-                            : bunny + '<div class="litot-boot-shadow" aria-hidden="true"></div>') +
+                            ? bunny.replace(" is-alive", "") +
+                              '<div style="height:22px"></div>'
+                            : bunny +
+                              '<div class="litot-boot-shadow" aria-hidden="true"></div>') +
                         '<div class="litot-boot-title">' +
                         copy[0] +
                         "</div>" +
@@ -412,8 +1497,27 @@
                             : '<div class="litot-boot-dots" aria-hidden="true"><i></i><i></i><i></i></div>') +
                         "</div>" +
                         "</div>";
+                    /* v77.446 打字过场模式：更新那几页也画进同一个窗口（#root 里的这套照旧画着，只是被盖住） */
+                    if (window.__ltIntro && window.__ltIntro.on) {
+                        window.__ltIntro.status(
+                            stage,
+                            copy[0],
+                            copy[1],
+                            manual,
+                            manual
+                                ? function () {
+                                      var b = document.getElementById(
+                                          "litot-manual-recover",
+                                      );
+                                      if (b) b.click();
+                                  }
+                                : null,
+                        );
+                    }
                     if (manual) {
-                        var button = document.getElementById("litot-manual-recover");
+                        var button = document.getElementById(
+                            "litot-manual-recover",
+                        );
                         if (button)
                             button.onclick = function () {
                                 /* KEY 已经搬到 localStorage 了（见上面那段）——
@@ -442,7 +1546,11 @@
                     var now = Date.now();
                     var state = readState();
                     var recent = state.at && now - state.at < 90000;
-                    var count = force ? 1 : recent ? Number(state.count || 0) + 1 : 1;
+                    var count = force
+                        ? 1
+                        : recent
+                          ? Number(state.count || 0) + 1
+                          : 1;
                     if (count > 2) {
                         showManualRecovery(reason);
                         return;
@@ -453,7 +1561,14 @@
              清掉的话，"能启动但启动完就崩"这一类问题每一轮都从 1 数起，
              限流器永远不触发 —— 那就是一个真正停不下来的重载循环。
              现在靠时间衰减：90 秒内没再恢复过，下一次自然从 1 开始。 */
-                    writeKV(KEY, JSON.stringify({ at: now, count: count, reason: reason || "unknown" }));
+                    writeKV(
+                        KEY,
+                        JSON.stringify({
+                            at: now,
+                            count: count,
+                            reason: reason || "unknown",
+                        }),
+                    );
                     updateView("checking", reason);
                     stageTimer = window.setTimeout(function () {
                         updateView("loading", reason);
@@ -481,15 +1596,25 @@
                                     /* v76.812 只是来了新版本时，按 hash 命名的文件缓存留着（文件名就是内容，旧的不会被用到）；
                    资源加载出错时才连它一起清 */
                                     /* v77.214 启动超时多半是网慢，不是文件坏了：同样留着已下好的文件，不然重新载入又得从头下 */
-                                    var keep = reason === "sw-update" || reason === "boot-timeout";
+                                    var keep =
+                                        reason === "sw-update" ||
+                                        reason === "boot-timeout";
                                     return Promise.all(
                                         keys
                                             .filter(function (key) {
-                                                return key.startsWith("litot-tot-") && !(
-                                                    keep &&
-                                                    (key === "litot-tot-assets" ||
-                                                        key === "litot-tot-pref" ||
-                                                        key === "litot-tot-shell")
+                                                return (
+                                                    key.startsWith(
+                                                        "litot-tot-",
+                                                    ) &&
+                                                    !(
+                                                        keep &&
+                                                        (key ===
+                                                            "litot-tot-assets-77918" ||
+                                                            key ===
+                                                                "litot-tot-pref" ||
+                                                            key ===
+                                                                "litot-tot-shell-77918")
+                                                    )
                                                 );
                                             })
                                             .map(function (key) {
@@ -500,7 +1625,11 @@
                                 .catch(function () {}),
                         );
                     }
-                    jobs.push(fetch("/ToT/?__litot_probe=" + now, { cache: "no-store" }).catch(function () {}));
+                    jobs.push(
+                        fetch("/ToT/?__litot_probe=" + now, {
+                            cache: "no-store",
+                        }).catch(function () {}),
+                    );
 
                     var work = Promise.all(jobs);
                     var minimum = new Promise(function (resolve) {
@@ -511,8 +1640,14 @@
                         updateView("finishing", reason);
                         window.setTimeout(function () {
                             /* v77.168 申请网页「前往注册」带来的 ?invite= 不能在恢复时丢掉 */
-                            var inv = /[?&]invite=([^&#]*)/.exec(location.search);
-                            location.replace("/ToT/?__litot_updated=" + now + (inv ? "&invite=" + inv[1] : ""));
+                            var inv = /[?&]invite=([^&#]*)/.exec(
+                                location.search,
+                            );
+                            location.replace(
+                                "/ToT/?__litot_updated=" +
+                                    now +
+                                    (inv ? "&invite=" + inv[1] : ""),
+                            );
                         }, 360);
                     });
                 }
@@ -520,6 +1655,11 @@
                 window.__litotRecover = recover;
                 window.__litotBooted = function () {
                     booted = true;
+                    window.__litotUp =
+                        window.__litotUp ||
+                        Date.now(); /* v77.911 页面没反应的识别（下面那段）和安卓外壳的看门狗都看它 */
+                    /* v77.446 打字过场：App 已接管，把「已就绪」打完再撤 */
+                    if (window.__ltIntro) window.__ltIntro.done();
                     running = false;
                     clearTimeout(stageTimer);
                     /* 只解除"正在恢复"，**不清那笔恢复账** —— 见 recover() 里那段注释。
@@ -531,15 +1671,21 @@
                     function (event) {
                         var target = event.target;
                         var src = (target && (target.src || target.href)) || "";
-                        if (/\/(assets|src)\/.*\.(js|mjs|css)(\?|$)/.test(src)) recover("asset-error");
+                        if (/\/(assets|src)\/.*\.(js|mjs|css)(\?|$)/.test(src))
+                            recover("asset-error");
                     },
                     true,
                 );
 
                 window.addEventListener("unhandledrejection", function (event) {
-                    var message = String((event.reason && (event.reason.message || event.reason)) || "");
+                    var message = String(
+                        (event.reason &&
+                            (event.reason.message || event.reason)) ||
+                            "",
+                    );
+                    /* v77.914 加上 Safari 的说法（旧 hash 的文件不在了，服务器回网页：'text/html' is not a valid JavaScript MIME type） */
                     if (
-                        /dynamically imported module|module script|failed to fetch|loading chunk/i.test(
+                        /dynamically imported module|module script|failed to fetch|loading chunk|not a valid JavaScript MIME type|Importing a module script failed/i.test(
                             message,
                         )
                     )
@@ -547,32 +1693,38 @@
                 });
 
                 if ("serviceWorker" in navigator) {
-                    navigator.serviceWorker.addEventListener("message", function (event) {
-                        var data = event.data || {};
-                        var type = data.type;
-                        if (type === "asset-load-failed") {
-                            recover(type);
-                            return;
-                        }
-                        if (type === "sw-update-ready" || type === "sw-refresh") {
-                            var version = String(data.version || "unknown");
-                            /* 同一个版本只受控刷新一次，**跨会话**也算 ——
+                    navigator.serviceWorker.addEventListener(
+                        "message",
+                        function (event) {
+                            var data = event.data || {};
+                            var type = data.type;
+                            if (type === "asset-load-failed") {
+                                recover(type);
+                                return;
+                            }
+                            if (
+                                type === "sw-update-ready" ||
+                                type === "sw-refresh"
+                            ) {
+                                var version = String(data.version || "unknown");
+                                /* 同一个版本只受控刷新一次，**跨会话**也算 ——
                  这就是"闪退闪进"被掐断的地方。 */
-                            if (readKV(HANDLED_SW_KEY) === version) return;
-                            writeKV(HANDLED_SW_KEY, version);
-                            /* v76.812 页面本来就是这一版（刚下载的新 HTML），新 SW 生效不用再整页重载一遍 ——
+                                if (readKV(HANDLED_SW_KEY) === version) return;
+                                writeKV(HANDLED_SW_KEY, version);
+                                /* v76.812 页面本来就是这一版（刚下载的新 HTML），新 SW 生效不用再整页重载一遍 ——
                  以前每次发版后第一次打开都要载入两遍，这是「进入超级慢」的一半。
                  只有页面比 SW 旧（手机拿着旧 HTML）才需要刷新。 */
-                            if (version === PAGE_SW_VERSION) return;
-                            recover("sw-update");
-                        }
-                    });
+                                if (version === PAGE_SW_VERSION) return;
+                                recover("sw-update");
+                            }
+                        },
+                    );
                     /* v76.348 这里以前跟着一句 reg.update()。浏览器在每次导航时本来就会
              检查 SW 有没有更新，显式再查一次不会更快，只会多一次
              "被判成新版本"的机会 —— 而每一次判成新版本就是一次整页重载。
              真要强制查，走 recover() 那条路（那是用户按了重载，或者确实出事了）。 */
                     navigator.serviceWorker
-                        .register("/ToT/sw.js?v=77.259-tot-pages1", {
+                        .register("/ToT/sw.js?v=77.918", {
                             scope: "/ToT/",
                             updateViaCache: "none",
                         })
@@ -584,14 +1736,16 @@
            现在 10 秒时先看页面要的脚本和样式是否都已下完：还在下就继续等（每 5 秒看一次，最多等到 60 秒）；
            都下完了还没启动，才是真的卡住，走恢复。 */
                 function stillLoading() {
-                    if (!window.performance || !performance.getEntriesByName) return false;
+                    if (!window.performance || !performance.getEntriesByName)
+                        return false;
                     var els = document.querySelectorAll(
-                        'script[type="module"][src], link[rel="modulepreload"][href], link[rel="stylesheet"][href]',
-                    );
+                        'script[type="module"][src], link[rel="modulepreload"][href], link[rel="stylesheet"][href], link[rel="preload"][as="style"][href]',
+                    ); /* v77.331 样式表改成预加载后也算 */
                     for (var i = 0; i < els.length; i++) {
                         var u = els[i].src || els[i].href || "";
                         if (u.indexOf("/ToT/assets/") < 0) continue;
-                        if (!performance.getEntriesByName(u).length) return true;
+                        if (!performance.getEntriesByName(u).length)
+                            return true;
                     }
                     return false;
                 }
@@ -602,7 +1756,10 @@
                     if (
                         booted ||
                         !root ||
-                        !(root.childNodes.length === 0 || document.getElementById("litot-boot"))
+                        !(
+                            root.childNodes.length === 0 ||
+                            document.getElementById("litot-boot")
+                        )
                     )
                         return;
                     if (stillLoading() && Date.now() - bootStart < 60000) {
@@ -614,13 +1771,302 @@
                 window.setTimeout(bootCheck, 10000);
             })();
         </script>
+        <script>
+            /* v77.911 · 页面没反应时的识别 + 弹窗（群主：用户反馈 ① 安卓 App 开屏后一直纯白；② 部分美化套用后不适配，连返回键都点不动）。
+         AGENTS 14：不靠用户核查，App 自己认出「这次不对」并弹窗明说出了什么问题、能怎么办。两个识别：
+           · 连续点了好几下，页面一点变化都没有（同一小块地方、每下之后 DOM 都没动）→ 多半是被美化盖住了，或页面卡死；
+           · App 启动完 5 秒后整页一个字、一张图都看不到（自定义样式把整页藏了，或渲染出了问题）。
+         弹窗写明：点了几次没反应 / 页面是空的、正在用几处自定义样式、App 有没有启动完、最近一次出错是哪一句。
+         按钮：「暂停自定义样式」= 安全模式（lib/safeMode.js 同一个开关，不删任何数据，底部提示条随时退出）；「重新载入」；「取消」。
+         写在 index.html、零依赖、ES5：主脚本没跑起来时也得能弹。弹窗画在 Shadow DOM 里，页面上任何自定义 CSS 都碰不到它。 */
+            (function () {
+                if (window.__ltRescue) return;
+                var startAt = Date.now();
+                var shownAt = 0,
+                    quietUntil = 0,
+                    open = false;
+                var lastErr = "";
+                window.addEventListener("error", function (e) {
+                    if (e && e.message)
+                        lastErr = String(e.message).slice(0, 160);
+                });
+                function upAt() {
+                    return window.__litotUp || 0;
+                }
+                function customStyles() {
+                    try {
+                        return document.querySelectorAll(
+                            "style[data-lt-css],style[data-app-css],style[data-of-sb],style[data-ofl-css]",
+                        ).length;
+                    } catch (_) {
+                        return 0;
+                    }
+                }
+                function safeOn() {
+                    if (/[?&]safe=1\b/.test(location.search)) return true;
+                    try {
+                        return localStorage.getItem("litot_safe_mode") === "1";
+                    } catch (_) {
+                        return false;
+                    }
+                }
+                function crashText() {
+                    try {
+                        var c = JSON.parse(
+                            localStorage.getItem("litot_last_crash") || "null",
+                        );
+                        if (c && c.at && Date.now() - c.at < 30 * 60000)
+                            return (
+                                (c.where ? c.where + "：" : "") +
+                                String(c.message || "").slice(0, 160)
+                            );
+                    } catch (_) {}
+                    return lastErr;
+                }
+                function esc(s) {
+                    return String(s).replace(/[&<>"]/g, function (ch) {
+                        return {
+                            "&": "&amp;",
+                            "<": "&lt;",
+                            ">": "&gt;",
+                            '"': "&quot;",
+                        }[ch];
+                    });
+                }
+                var host = null;
+                function close(quiet) {
+                    open = false;
+                    quietUntil = Date.now() + (quiet || 120000);
+                    if (host && host.parentNode)
+                        host.parentNode.removeChild(host);
+                    host = null;
+                }
+                function show(kind, taps) {
+                    if (open || Date.now() < quietUntil) return;
+                    open = true;
+                    shownAt = Date.now();
+                    var n = customStyles(),
+                        up = upAt(),
+                        err = crashText();
+                    var lines = [];
+                    lines.push(
+                        kind === "blank"
+                            ? "App 已经启动，但页面上什么都没有显示出来。"
+                            : kind === "back"
+                              ? "刚才连续按了 " +
+                                taps +
+                                " 次返回键，页面没有任何变化。"
+                              : "刚才连续点了 " +
+                                taps +
+                                " 下，页面没有任何变化。",
+                    );
+                    lines.push(
+                        up
+                            ? "App 已启动完成。"
+                            : "App 还没有启动完成（已等待 " +
+                                  Math.round((Date.now() - startAt) / 1000) +
+                                  " 秒）。",
+                    );
+                    lines.push(
+                        safeOn()
+                            ? "当前已在安全模式，自定义样式都已暂停。"
+                            : n
+                              ? "当前页面正在使用 " +
+                                n +
+                                " 处自定义样式（美化），可能是它盖住或藏起了页面。"
+                              : "当前页面没有使用自定义样式。",
+                    );
+                    if (err) lines.push("最近一次出错：" + err);
+                    var canSafe =
+                        !safeOn() && (n > 0 || kind === "blank" || !up);
+                    host = document.createElement("litot-rescue");
+                    host.setAttribute(
+                        "style",
+                        "all:initial;position:fixed;inset:0;z-index:2147483647;display:block",
+                    );
+                    var root = host.attachShadow
+                        ? host.attachShadow({ mode: "open" })
+                        : host;
+                    root.innerHTML =
+                        "<style>" +
+                        ':host,.bg{all:initial}.bg{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:24px;box-sizing:border-box;background:rgba(0,0,0,.32);font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Noto Sans SC",sans-serif;-webkit-font-smoothing:antialiased}' +
+                        ".card{width:100%;max-width:320px;box-sizing:border-box;padding:22px 20px 16px;border-radius:22px;background:#fff;color:#131315;box-shadow:0 0 0 .5px rgba(0,0,0,.06),0 0 28px rgba(0,0,0,.14)}" +
+                        "h1{margin:0 0 12px;font-size:17px;font-weight:650;line-height:1.35}" +
+                        "p{margin:0 0 8px;font-size:14px;line-height:1.6;color:#3a3a3c;word-break:break-all}" +
+                        'button{display:block;width:100%;margin:10px 0 0;border:0;border-radius:999px;padding:12px 0;font:600 15px/1.2 -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;background:#131315;color:#fff;cursor:pointer}' +
+                        "button.s{background:#f2f2f2;color:#131315}button.t{background:transparent;color:#5a5a58;margin-top:4px}" +
+                        "</style>" +
+                        '<div class="bg"><div class="card" role="alertdialog" aria-modal="true">' +
+                        "<h1>" +
+                        (kind === "blank"
+                            ? "页面没有显示出来"
+                            : "页面好像没有反应") +
+                        "</h1>" +
+                        lines
+                            .map(function (l) {
+                                return "<p>" + esc(l) + "</p>";
+                            })
+                            .join("") +
+                        (canSafe
+                            ? '<button data-a="safe">暂停自定义样式，恢复默认外观</button>'
+                            : "") +
+                        '<button data-a="reload" class="' +
+                        (canSafe ? "s" : "") +
+                        '">重新载入</button>' +
+                        '<button data-a="cancel" class="t">取消</button>' +
+                        "</div></div>";
+                    root.addEventListener("click", function (e) {
+                        var t = e.target,
+                            a = t && t.getAttribute && t.getAttribute("data-a");
+                        e.stopPropagation();
+                        if (a === "safe") {
+                            try {
+                                localStorage.setItem("litot_safe_mode", "1");
+                            } catch (_) {}
+                            location.replace(location.pathname + "?safe=1");
+                        } else if (a === "reload") {
+                            location.reload();
+                        } else if (a === "cancel") {
+                            close();
+                        }
+                    });
+                    (document.body || document.documentElement).appendChild(
+                        host,
+                    );
+                }
 
-        <script
-            type="module"
-            src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092"
-            integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw=="
-            data-cf-beacon='{"version":"2024.11.0","token":"b211e16ffba84e65840190fadcf5cad5","r":1,"spa":2}'
-            crossorigin="anonymous"
-        ></script>
+                /* ① 连点没反应：轻点（按下到抬起不超过 350ms、挪动不超过 12px），落在第一下周围 70px 内，
+           每下之后 500ms 里页面结构（增删节点 / 改文字）一点没动，才算「没反应」。连着 7 下、前后不超过 5 秒就弹。
+           动画只改 style，不算变化；有反应的一下（打开了页面、弹了菜单）就清零。 */
+                var mutedAt = 0;
+                try {
+                    new MutationObserver(function () {
+                        mutedAt = Date.now();
+                    }).observe(document.documentElement, {
+                        childList: true,
+                        subtree: true,
+                        characterData: true,
+                    });
+                } catch (_) {}
+                var downAt = 0,
+                    dx = 0,
+                    dy = 0,
+                    seq = [];
+                document.addEventListener(
+                    "pointerdown",
+                    function (e) {
+                        downAt = Date.now();
+                        dx = e.clientX;
+                        dy = e.clientY;
+                    },
+                    true,
+                );
+                document.addEventListener(
+                    "pointerup",
+                    function (e) {
+                        if (open || !downAt) return;
+                        var now = Date.now();
+                        if (
+                            now - downAt > 350 ||
+                            Math.abs(e.clientX - dx) > 12 ||
+                            Math.abs(e.clientY - dy) > 12
+                        ) {
+                            downAt = 0;
+                            return;
+                        }
+                        var at = downAt;
+                        downAt = 0;
+                        var x = e.clientX,
+                            y = e.clientY;
+                        if (
+                            seq.length &&
+                            (now - seq[0].t > 5000 ||
+                                Math.abs(x - seq[0].x) > 70 ||
+                                Math.abs(y - seq[0].y) > 70)
+                        )
+                            seq = [];
+                        seq.push({ t: at, x: x, y: y });
+                        var mine = seq;
+                        setTimeout(function () {
+                            if (mine !== seq) return;
+                            var tap = mine[mine.length - 1];
+                            if (mutedAt >= tap.t) {
+                                seq = [];
+                                return;
+                            } // 按下之后页面动了：有反应
+                            if (mine.length >= 7) {
+                                /* 还在启动的前 15 秒里点，多半只是等不及，不弹 */
+                                if (!upAt() && Date.now() - startAt < 15000)
+                                    return;
+                                var n = mine.length;
+                                seq = [];
+                                show("taps", n);
+                            }
+                        }, 500);
+                    },
+                    true,
+                );
+
+                /* ③ 返回键（lib/backNav.js 每按一次调 noteBack）：连按 3 次、前后不超过 4 秒，每次之后页面都没动 */
+                var backSeq = [];
+                function noteBack() {
+                    if (open) return;
+                    var at = Date.now();
+                    if (backSeq.length && at - backSeq[0] > 4000) backSeq = [];
+                    backSeq.push(at);
+                    var mine = backSeq;
+                    setTimeout(function () {
+                        if (mine !== backSeq) return;
+                        if (mutedAt >= at) {
+                            backSeq = [];
+                            return;
+                        }
+                        if (mine.length >= 3) {
+                            var n = mine.length;
+                            backSeq = [];
+                            show("back", n);
+                        }
+                    }, 500);
+                }
+                window.__ltRescue = { show: show, noteBack: noteBack };
+
+                /* ② 启动完 5 秒后整页看不到任何字和图 */
+                function blankCheck() {
+                    if (!upAt()) {
+                        if (Date.now() - startAt < 120000)
+                            setTimeout(blankCheck, 3000);
+                        return;
+                    }
+                    if (Date.now() - upAt() < 5000) {
+                        setTimeout(blankCheck, 1000);
+                        return;
+                    }
+                    var root = document.getElementById("root");
+                    if (!root) return;
+                    var text = "";
+                    try {
+                        text = String(root.innerText || "").replace(/\s+/g, "");
+                    } catch (_) {
+                        text = "x";
+                    }
+                    if (text) return;
+                    var media = root.querySelectorAll(
+                        "img,svg,canvas,video,iframe",
+                    );
+                    for (var i = 0; i < media.length; i++) {
+                        var r = media[i].getBoundingClientRect();
+                        if (
+                            r.width > 8 &&
+                            r.height > 8 &&
+                            r.bottom > 0 &&
+                            r.right > 0
+                        )
+                            return;
+                    }
+                    show("blank", 0);
+                }
+                setTimeout(blankCheck, 3000);
+            })();
+        </script>
     </body>
 </html>

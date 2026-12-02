@@ -45,11 +45,13 @@
     --ivp-mute: #8d8d8d;
     --ivp-line: rgba(0, 0, 0, 0.14);
     --ivp-serif:
-        "Songti SC", "Noto Serif SC", "Noto Serif CJK SC", "Source Han Serif SC", "STSong", "PingFang SC",
-        sans-serif;
+        "Songti SC", "Noto Serif SC", "Noto Serif CJK SC",
+        "Source Han Serif SC", "STSong", "PingFang SC", sans-serif;
     --ivp-latin: var(--mz-serif, Georgia, "Times New Roman", serif);
     --ivp-it: Georgia, "Times New Roman", serif;
-    --ivp-sans: "Helvetica Neue", Helvetica, Arial, -apple-system, "PingFang SC", sans-serif;
+    --ivp-sans:
+        "Helvetica Neue", Helvetica, Arial, -apple-system, "PingFang SC",
+        sans-serif;
     padding: calc(var(--sat, 0px) + 62px) 16px calc(var(--sab, 0px) + 44px);
     font-family: var(--ivp-serif);
     color: var(--ivp-ink);
@@ -94,7 +96,11 @@
     margin: 0 0 18px;
     padding: 24px 20px 14px;
     background: var(--ivp-paper);
-    background-image: linear-gradient(90deg, rgba(0, 0, 0, 0.055), rgba(0, 0, 0, 0) 16px);
+    background-image: linear-gradient(
+        90deg,
+        rgba(0, 0, 0, 0.055),
+        rgba(0, 0, 0, 0) 16px
+    );
     box-shadow:
         0 0.5px 1px #00000014,
         0 22px 36px -26px #00000059;
@@ -1045,7 +1051,11 @@
     aspect-ratio: 1;
     margin: 26px auto 22px;
     border-radius: 50%;
-    background: repeating-radial-gradient(circle at center, #121213 0 1px, #1c1c1e 1px 3px);
+    background: repeating-radial-gradient(
+        circle at center,
+        #121213 0 1px,
+        #1c1c1e 1px 3px
+    );
     box-shadow:
         0 30px 60px -22px #000000e6,
         inset 0 0 0 1px #ffffff0f;
@@ -1345,9 +1355,21 @@
 .ivr-wave {
     display: block;
     height: 22px;
-    background: repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.75) 0 2px, transparent 2px 5px);
-    -webkit-mask-image: radial-gradient(ellipse 50% 50% at 30% 50%, #000 25%, transparent 72%);
-    mask-image: radial-gradient(ellipse 50% 50% at 30% 50%, #000 25%, transparent 72%);
+    background: repeating-linear-gradient(
+        90deg,
+        rgba(255, 255, 255, 0.75) 0 2px,
+        transparent 2px 5px
+    );
+    -webkit-mask-image: radial-gradient(
+        ellipse 50% 50% at 30% 50%,
+        #000 25%,
+        transparent 72%
+    );
+    mask-image: radial-gradient(
+        ellipse 50% 50% at 30% 50%,
+        #000 25%,
+        transparent 72%
+    );
 }
 .ivr-quote p {
     margin: 0;
@@ -1497,7 +1519,9 @@
     --ivn-mute: #a3a3a3;
     --ivn-dim: #6d6d6d;
     --ivn-line: rgba(255, 255, 255, 0.09);
-    --ivn-sans: -apple-system, "SF Pro Display", "Helvetica Neue", "PingFang SC", sans-serif;
+    --ivn-sans:
+        -apple-system, "SF Pro Display", "Helvetica Neue", "PingFang SC",
+        sans-serif;
     padding-bottom: calc(var(--sab, 0px) + 48px);
     font-family: var(--ivn-sans);
     color: #fff;
@@ -1537,7 +1561,12 @@
     }
 }
 .ivn-hero.bare {
-    background: radial-gradient(120% 80% at 72% 18%, #3b3b3b 0%, #161616 55%, #000 100%);
+    background: radial-gradient(
+        120% 80% at 72% 18%,
+        #3b3b3b 0%,
+        #161616 55%,
+        #000 100%
+    );
 }
 .ivn-hero-mono {
     position: absolute;
@@ -1554,7 +1583,13 @@
     left: 0;
     background:
         linear-gradient(180deg, rgba(0, 0, 0, 0.62) 0%, rgba(0, 0, 0, 0) 20%),
-        linear-gradient(0deg, #000 0%, rgba(0, 0, 0, 0.86) 14%, rgba(0, 0, 0, 0.25) 46%, rgba(0, 0, 0, 0) 62%);
+        linear-gradient(
+            0deg,
+            #000 0%,
+            rgba(0, 0, 0, 0.86) 14%,
+            rgba(0, 0, 0, 0.25) 46%,
+            rgba(0, 0, 0, 0) 62%
+        );
 }
 .ivn-brand {
     position: absolute;
@@ -2366,7 +2401,11 @@
 }
 .mz-layout-qbox .mz-btn {
     background: #fff;
-    box-shadow: var(--shadow-card, 0 0 0 0.5px rgba(0, 0, 0, 0.08), 0 0 16px rgba(0, 0, 0, 0.05));
+    box-shadow: var(
+        --shadow-card,
+        0 0 0 0.5px rgba(0, 0, 0, 0.08),
+        0 0 16px rgba(0, 0, 0, 0.05)
+    );
 }
 .ivq {
     --ivq-bg: #f3f3f1;
@@ -2941,7 +2980,9 @@
 }
 .mz-root {
     --mz-serif: "Litot Gilda", Georgia, "Times New Roman", serif;
-    --mz-cn: -apple-system, "PingFang SC", "Noto Sans SC", "Helvetica Neue", sans-serif;
+    --mz-cn:
+        -apple-system, "PingFang SC", "Noto Sans SC", "Helvetica Neue",
+        sans-serif;
     --mz-paper: #fbfaf8;
     --mz-ink: #0a0a0a;
     --mz-stone: #e9e8e5;

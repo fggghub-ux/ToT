@@ -267,7 +267,11 @@
     display: grid;
     place-items: center;
     border-radius: 50%;
-    background: repeating-radial-gradient(circle, #1a1a1a 0 1.5px, #0b0b0b 1.5px 3px);
+    background: repeating-radial-gradient(
+        circle,
+        #1a1a1a 0 1.5px,
+        #0b0b0b 1.5px 3px
+    );
     box-shadow: 0 0 0 0.5px #ffffff40;
     animation: sh-spin 6s linear infinite;
     animation-play-state: paused;

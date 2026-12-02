@@ -518,7 +518,11 @@
     gap: 10px;
     justify-content: center;
     pointer-events: none;
-    background: linear-gradient(to top, var(--rl-bg) 55%, rgba(241, 241, 243, 0));
+    background: linear-gradient(
+        to top,
+        var(--rl-bg) 55%,
+        rgba(241, 241, 243, 0)
+    );
 }
 .rl-cta {
     pointer-events: auto;
@@ -645,7 +649,11 @@
     appearance: none;
     height: 6px;
     border-radius: 99px;
-    background: linear-gradient(to right, #0b0b0c var(--v), #e5e5e5 var(--v)) !important;
+    background: linear-gradient(
+        to right,
+        #0b0b0c var(--v),
+        #e5e5e5 var(--v)
+    ) !important;
 }
 .rl-range::-webkit-slider-thumb {
     -webkit-appearance: none;
