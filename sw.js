@@ -18,13 +18,13 @@ const SW_VERSION = 'v78.063';
  *   拿到最新 index.html，chunk 名对上，恢复。
  *   这样以后再撞白屏，PWA 自动就能救回来，不用重装。 */
 
-const ASSET_CACHE = 'litot-assets';
+const ASSET_CACHE = 'litot-tot-assets';
 /* v77.214 用户：网差时（尤其安卓）网页常常打不开。以前 HTML 每次只走网络，拿不到就是浏览器的错误页 ——
    静态文件明明都在 litot-assets 里，却因为几 KB 的 HTML 拿不到而整个打不开。
    现在每次拿到 HTML 都存一份（只留最新一份）；有存档时网络 4 秒没回来、或者直接失败，就先用存档打开，
    网络那一份在后台继续下完、存好，下次打开就是新的。没有存档（第一次打开）照旧只等网络。 */
-const SHELL_CACHE = 'litot-shell';
-const SHELL_KEY = '/__litot_shell';
+const SHELL_CACHE = 'litot-tot-shell';
+const SHELL_KEY = '/ToT/__litot_shell';
 const SHELL_WAIT_MS = 4000;
 /* v77.911 群友（安卓 App）：开屏之后一直纯白，开 VPN 也没用。导航这一段以前没有任何时限：
    本机缓存读不出来（存储满了 / 坏了时 caches.open 可能一直不回）、或者网络连上了却一直不回，
@@ -40,13 +40,13 @@ button{display:block;width:100%;margin:0 0 10px;border:0;border-radius:999px;pad
 button.s{background:#fff;color:#131315;box-shadow:0 0 0 .5px rgba(0,0,0,.09)}</style></head>
 <body><div class="w"><div class="b"><h1>页面载入超时</h1><p>本机缓存或网络长时间没有响应，页面没能打开。聊天数据保存在本机，不受影响。</p>
 <button onclick="location.reload()">重新载入</button>
-<button class="s" onclick="(navigator.serviceWorker?navigator.serviceWorker.getRegistrations():Promise.resolve([])).then(function(r){return Promise.all(r.map(function(x){return x.unregister()}))}).catch(function(){}).then(function(){location.replace('/?__litot_nosw='+Date.now())})">跳过本机缓存重新载入</button>
+<button class="s" onclick="(navigator.serviceWorker?navigator.serviceWorker.getRegistrations():Promise.resolve([])).then(function(r){return Promise.all(r.filter(function(x){return new URL(x.scope).pathname.startsWith('/ToT/')}).map(function(x){return x.unregister()}))}).catch(function(){}).then(function(){location.replace('/ToT/?__litot_nosw='+Date.now())})">跳过本机缓存重新载入</button>
 </div></div></body></html>`;
 /* 存档页面引用的带 hash 的脚本 / 样式是否都已在本机 */
 async function shellUsable(shell) {
   try {
     const html = await shell.clone().text();
-    const files = [...new Set((html.match(/\/assets\/[^"'?#\s]+-[A-Za-z0-9_-]{8}\.(?:js|css)/g) || []))];
+    const files = [...new Set((html.match(/\/ToT\/assets\/[^"'?#\s]+-[A-Za-z0-9_-]{8}\.(?:js|css)/g) || []))];
     if (!files.length) return true;
     const cache = await caches.open(ASSET_CACHE);
     for (const f of files) { if (!(await cache.match(f))) return false; }
@@ -55,7 +55,7 @@ async function shellUsable(shell) {
 }
 const navFail = () => new Response(NAV_FAIL_HTML, { status: 200, headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' } });
 /* vite 产物：assets/<名字>-<8 位 hash>.js|css。不带 hash 的不缓存 */
-const HASHED_ASSET = /^\/assets\/.+-[A-Za-z0-9_-]{8}\.(js|css)$/;
+const HASHED_ASSET = /^\/ToT\/assets\/.+-[A-Za-z0-9_-]{8}\.(js|css)$/;
 const assetBase = (path) => path.replace(/-[A-Za-z0-9_-]{8}\.(js|css)$/, '.$1');
 
 /* 存新文件时把同名旧 hash 删掉，缓存里每种文件只留最新一份，不会越攒越大 */
@@ -103,7 +103,7 @@ self.addEventListener('activate', (e) => {
       // v76.790 litot-pref 是设置（推送用哪张图标），不是缓存，留着
       // v76.812 litot-assets 是按 hash 命名的不可变文件，跨版本保留（库那一块不用每次发版都重下）
       // v77.214 litot-shell 是上一次拿到的 HTML，网差时兜底用，留着（拿到新的会覆盖）
-      await Promise.all(keys.filter((k) => k !== 'litot-pref' && k !== ASSET_CACHE && k !== SHELL_CACHE).map((k) => caches.delete(k)));
+      await Promise.all(keys.filter((k) => k.startsWith('litot-tot-') && k !== 'litot-tot-pref' && k !== ASSET_CACHE && k !== SHELL_CACHE).map((k) => caches.delete(k)));
     } catch {}
     /* 新页面用 sw-update-ready；仍向 v76.208 及更早页面发送 sw-refresh，
        让手里的旧页面能够完成这一次升级。新协调器会按 version 去重，
@@ -111,6 +111,7 @@ self.addEventListener('activate', (e) => {
     try {
       const list = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
       for (const c of list) {
+        if (!new URL(c.url).pathname.startsWith('/ToT/')) continue;
         try {
           c.postMessage({ type: 'sw-refresh', version: SW_VERSION });
           c.postMessage({ type: 'sw-update-ready', version: SW_VERSION });
@@ -126,9 +127,9 @@ self.addEventListener('activate', (e) => {
 self.addEventListener('fetch', (event) => {
   const req = event.request;
   const url = new URL(req.url);
-  if (url.origin !== self.location.origin) return;
+  if (url.origin !== self.location.origin || !url.pathname.startsWith('/ToT/')) return;
   /* v77.241 测试版（/beta/）整段放过：不缓存、不拿正式版的外壳兜底（否则打开一次测试版，没网时正式版会被换成测试版的外壳） */
-  if (/^\/beta(\/|$)/.test(url.pathname)) return;
+  if (/^\/ToT\/beta(\/|$)/.test(url.pathname)) return;
 
   if (req.mode === 'navigate') {
     /* 带扩展名的（下载安装包等）不是页面，不用存档兜底 */
@@ -221,13 +222,13 @@ self.addEventListener('fetch', (event) => {
 /* v76.790 推送通知的图标跟「App 图标」里选的走：页面把选择写在 Cache Storage（lib/appIcon.js syncSwIcon），SW 读不到 localStorage */
 async function chosenIcon() {
   try {
-    const c = await caches.open('litot-pref');
-    const r = await c.match('/__pref/app-icon');
+    const c = await caches.open('litot-tot-pref');
+    const r = await c.match('/ToT/__pref/app-icon');
     const v = r ? await r.text() : '';
-    if (v === 'text') return '/icon-text-192.png?v=3';
-    if (v === 'dots') return '/icon-dots-192.png?v=1';   // v77.466 波点小兔
+    if (v === 'text') return '/ToT/icon-text-192.png?v=3';
+    if (v === 'dots') return '/ToT/icon-dots-192.png?v=1';   // v77.466 波点小兔
   } catch (_) { /* 读不到按默认 */ }
-  return '/icon-192.png?v=5';
+  return '/ToT/icon-192.png?v=5';
 }
 
 // 页面通过 postMessage 让 SW 弹通知（比页面自己 new Notification 更可靠，
@@ -244,7 +245,7 @@ self.addEventListener('message', (event) => {
         badge: def,
         renotify: true,
         silent: false,
-        data: { url: '/' },
+        data: { url: '/ToT/' },
       })
     ));
   }
@@ -273,17 +274,18 @@ self.addEventListener('push', (event) => {
       icon,
       badge: icon,
       renotify: true,
-      data: { url: payload.url || '/' },
+      data: { url: payload.url || '/ToT/' },
     })
   ));
 });
 
 self.addEventListener('notificationclick', (event) => {
   event.notification.close();
-  const url = event.notification.data?.url || '/';
+  const url = event.notification.data?.url || '/ToT/';
   event.waitUntil(
     self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((list) => {
       for (const c of list) {
+        if (!new URL(c.url).pathname.startsWith('/ToT/')) continue;
         if ('focus' in c) return c.focus();
       }
       if (self.clients.openWindow) return self.clients.openWindow(url);
