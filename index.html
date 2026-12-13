@@ -1,13 +1,10 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="zh-CN">
-    <head>
-        <meta charset="UTF-8" />
-        <meta
-            name="viewport"
-            content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
-        />
-        <meta name="apple-mobile-web-app-capable" content="yes" />
-        <!-- 状态栏：black-translucent。**不要再改成 default。**
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <!-- 状态栏：black-translucent。**不要再改成 default。**
          v76.313 为了消掉顶部那道白改过一次 default，v76.319 回退了：
          · 那道白是 iOS 27 自己的行为（Safari 在某些站点画、某些不画），不是我们画的，
            也不归我们管 —— 用户已经确认过这一点。
@@ -15,2058 +12,1098 @@
            顶到刘海下面，但 env(safe-area-inset-top) 变成 0，于是桌面组件直接
            被状态栏和灵动岛压掉一截。
          结论：顶部这套按 black-translucent + viewport-fit=cover 算，别动。 -->
-        <meta
-            name="apple-mobile-web-app-status-bar-style"
-            content="black-translucent"
-        />
-        <meta name="apple-mobile-web-app-title" content="LiToT" />
-        <meta name="theme-color" content="#f4f4f2" />
-        <meta name="color-scheme" content="light" />
-        <link
-            id="lt-icon"
-            rel="icon"
-            type="image/png"
-            sizes="192x192"
-            href="/ToT/icon-192.png?v=5"
-        />
-        <link
-            id="lt-touch-180"
-            rel="apple-touch-icon"
-            sizes="180x180"
-            href="/ToT/icon-180.png?v=5"
-        />
-        <link
-            id="lt-touch-192"
-            rel="apple-touch-icon"
-            sizes="192x192"
-            href="/ToT/icon-192.png?v=5"
-        />
-        <link
-            id="lt-manifest"
-            rel="manifest"
-            href="/ToT/manifest.webmanifest"
-        />
-        <script>
-            /* v76.771 主屏图标：设置 → 外观 → App 图标里选的（localStorage litot_app_icon）。默认小兔，选了 text 就换成 LiToT 文字。
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="LiToT" />
+    <meta name="theme-color" content="#f4f4f2" />
+    <meta name="color-scheme" content="light" />
+    <link id="lt-icon" rel="icon" type="image/png" sizes="192x192" href="/icon-192.png?v=5" />
+    <link id="lt-touch-180" rel="apple-touch-icon" sizes="180x180" href="/icon-180.png?v=5" />
+    <link id="lt-touch-192" rel="apple-touch-icon" sizes="192x192" href="/icon-192.png?v=5" />
+    <link id="lt-manifest" rel="manifest" href="/manifest.webmanifest" />
+    <script>
+      /* v76.771 主屏图标：设置 → 外观 → App 图标里选的（localStorage litot_app_icon）。默认小兔，选了 text 就换成 LiToT 文字。
          iOS 在「添加到主屏幕」那一刻读这几个链接，所以要在页面最开头就换好；已经加到主屏的不会变，要删掉重新添加。 */
-            (function () {
-                var v = null;
-                try {
-                    v = localStorage.getItem("litot_app_icon");
-                } catch (_) {}
-                if (v !== "text" && v !== "dots") return;
-                var set = function (id, href) {
-                    var el = document.getElementById(id);
-                    if (el) el.setAttribute("href", href);
-                };
-                /* v77.466 波点小兔（'dots'）也能选 */
-                var p = v === "text" ? "/ToT/icon-text-" : "/ToT/icon-dots-",
-                    q = v === "text" ? ".png?v=3" : ".png?v=1";
-                set("lt-icon", p + "192" + q);
-                set("lt-touch-180", p + "180" + q);
-                set("lt-touch-192", p + "192" + q);
-                set(
-                    "lt-manifest",
-                    v === "text"
-                        ? "/ToT/manifest-text.webmanifest"
-                        : "/ToT/manifest-dots.webmanifest",
-                );
-            })();
-        </script>
-        <title>LiToT</title>
-        <!-- v76.766 启动画面：JS 包下载 / 解析的这几秒以前是一整片白，分不清在加载还是坏了。
+      (function(){
+        var v = null;
+        try { v = localStorage.getItem('litot_app_icon'); } catch (_) {}
+        if (v !== 'text' && v !== 'dots') return;
+        var set = function(id, href){ var el = document.getElementById(id); if (el) el.setAttribute('href', href); };
+        /* v77.466 波点小兔（'dots'）也能选 */
+        var p = v === 'text' ? '/icon-text-' : '/icon-dots-', q = v === 'text' ? '.png?v=3' : '.png?v=1';
+        set('lt-icon', p + '192' + q);
+        set('lt-touch-180', p + '180' + q);
+        set('lt-touch-192', p + '192' + q);
+        set('lt-manifest', v === 'text' ? '/manifest-text.webmanifest' : '/manifest-dots.webmanifest');
+      })();
+    </script>
+    <title>LiToT</title>
+    <!-- v76.766 启动画面：JS 包下载 / 解析的这几秒以前是一整片白，分不清在加载还是坏了。
          静态写在 #root 里，React 第一次渲染时整块替换掉；样子和下面「更新」那一页、iOS 外壳的原生遮罩是同一个，
          三者接力时看不出切换。别给它加依赖或外链 —— 它必须在任何资源到达之前就能画出来。
          v76.771 换成小兔（src/lib/bunny.js 同一只，路径在 test 里核对一致）：眨眼、晃耳朵、轻轻上下，三颗小圆点依次跳。 -->
-        <style>
-            .lt-bunny {
-                display: block;
-                overflow: visible;
-            }
-            .lt-bunny-outline path {
-                fill: #5a5a58;
-                stroke: #5a5a58;
-                stroke-width: 6.4;
-                stroke-linejoin: round;
-            }
-            .lt-bunny-fill path {
-                fill: #fff;
-                stroke: none;
-            }
-            .lt-bunny-eye {
-                fill: #5a5a58;
-            }
-            .lt-bunny-mouth {
-                fill: none;
-                stroke: #5a5a58;
-                stroke-width: 3;
-                stroke-linecap: round;
-            }
-            .lt-bunny.is-alive .lt-bunny-bob {
-                animation: lt-bunny-bob 2.4s ease-in-out infinite;
-            }
-            .lt-bunny.is-alive .lt-bunny-earl {
-                transform-origin: 50px 62px;
-                animation: lt-bunny-earl 2.4s ease-in-out infinite;
-            }
-            .lt-bunny.is-alive .lt-bunny-earr {
-                transform-origin: 70px 62px;
-                animation: lt-bunny-earr 2.4s ease-in-out infinite;
-            }
-            .lt-bunny.is-alive .lt-bunny-eye {
-                transform-box: fill-box;
-                transform-origin: center;
-                animation: lt-bunny-blink 3.6s infinite;
-            }
-            @keyframes lt-bunny-bob {
-                0%,
-                100% {
-                    transform: translateY(0);
-                }
-                50% {
-                    transform: translateY(-3.5px);
-                }
-            }
-            @keyframes lt-bunny-earl {
-                0%,
-                100% {
-                    transform: rotate(0);
-                }
-                30% {
-                    transform: rotate(-7deg);
-                }
-                60% {
-                    transform: rotate(2deg);
-                }
-            }
-            @keyframes lt-bunny-earr {
-                0%,
-                100% {
-                    transform: rotate(0);
-                }
-                40% {
-                    transform: rotate(7deg);
-                }
-                70% {
-                    transform: rotate(-2deg);
-                }
-            }
-            @keyframes lt-bunny-blink {
-                0%,
-                90%,
-                100% {
-                    transform: scaleY(1);
-                }
-                93% {
-                    transform: scaleY(0.12);
-                }
-                96% {
-                    transform: scaleY(1);
-                }
-            }
-            @media (prefers-reduced-motion: reduce) {
-                .lt-bunny.is-alive * {
-                    animation: none !important;
-                }
-            }
-            .litot-boot {
-                position: fixed;
-                inset: 0;
-                display: flex;
-                align-items: center;
-                justify-content: center;
-                padding: 28px;
-                box-sizing: border-box;
-                background: #f4f4f2;
-                color: #5a5a58;
-                font-family:
-                    -apple-system, BlinkMacSystemFont, "SF Pro Text",
-                    "PingFang SC", sans-serif;
-                z-index: 2147483000;
-            }
-            .litot-boot-inner {
-                width: min(292px, 100%);
-                text-align: center;
-            }
-            .litot-boot-inner .lt-bunny {
-                margin: 0 auto 6px;
-            }
-            .litot-boot-shadow {
-                width: 60px;
-                height: 7px;
-                margin: 0 auto 22px;
-                border-radius: 50%;
-                background: rgba(90, 90, 88, 0.12);
-                animation: litot-boot-shadow 2.4s ease-in-out infinite;
-            }
-            .litot-boot-title {
-                font-size: 17px;
-                line-height: 1.3;
-                font-weight: 650;
-                letter-spacing: -0.2px;
-            }
-            .litot-boot-note {
-                margin-top: 7px;
-                min-height: 20px;
-                font-size: 13px;
-                line-height: 1.5;
-                color: #9a9a96;
-            }
-            .litot-boot-dots {
-                display: flex;
-                justify-content: center;
-                gap: 7px;
-                margin-top: 18px;
-            }
-            .litot-boot-dots i {
-                width: 6px;
-                height: 6px;
-                border-radius: 50%;
-                background: #5a5a58;
-                opacity: 0.25;
-                animation: litot-boot-hop 1.2s ease-in-out infinite;
-            }
-            .litot-boot-dots i:nth-child(2) {
-                animation-delay: 0.15s;
-            }
-            .litot-boot-dots i:nth-child(3) {
-                animation-delay: 0.3s;
-            }
-            .litot-boot-button {
-                margin-top: 22px;
-                border: 0;
-                border-radius: 999px;
-                background: #5a5a58;
-                color: #fff;
-                padding: 12px 22px;
-                font-size: 15px;
-                font-weight: 600;
-                white-space: nowrap;
-            }
-            .litot-boot-button:active {
-                transform: scale(0.98);
-            }
-            @keyframes litot-boot-shadow {
-                0%,
-                100% {
-                    transform: scaleX(1);
-                    opacity: 1;
-                }
-                50% {
-                    transform: scaleX(0.82);
-                    opacity: 0.7;
-                }
-            }
-            @keyframes litot-boot-hop {
-                0%,
-                60%,
-                100% {
-                    transform: translateY(0);
-                    opacity: 0.25;
-                }
-                30% {
-                    transform: translateY(-5px);
-                    opacity: 0.9;
-                }
-            }
-            @media (prefers-reduced-motion: reduce) {
-                .litot-boot-shadow,
-                .litot-boot-dots i {
-                    animation: none;
-                }
-            }
-        </style>
-        <!-- v77.446 · 打字过场（群主定为新的默认启动动画；设置 → 美化 → 加载动画 可以换回小兔）。
+    <style>
+      .lt-bunny{display:block;overflow:visible}.lt-bunny-outline path{fill:#5a5a58;stroke:#5a5a58;stroke-width:6.4;stroke-linejoin:round}.lt-bunny-fill path{fill:#fff;stroke:none}.lt-bunny-eye{fill:#5a5a58}.lt-bunny-mouth{fill:none;stroke:#5a5a58;stroke-width:3;stroke-linecap:round}.lt-bunny.is-alive .lt-bunny-bob{animation:lt-bunny-bob 2.4s ease-in-out infinite}.lt-bunny.is-alive .lt-bunny-earl{transform-origin:50px 62px;animation:lt-bunny-earl 2.4s ease-in-out infinite}.lt-bunny.is-alive .lt-bunny-earr{transform-origin:70px 62px;animation:lt-bunny-earr 2.4s ease-in-out infinite}.lt-bunny.is-alive .lt-bunny-eye{transform-box:fill-box;transform-origin:center;animation:lt-bunny-blink 3.6s infinite}@keyframes lt-bunny-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-3.5px)}}@keyframes lt-bunny-earl{0%,100%{transform:rotate(0)}30%{transform:rotate(-7deg)}60%{transform:rotate(2deg)}}@keyframes lt-bunny-earr{0%,100%{transform:rotate(0)}40%{transform:rotate(7deg)}70%{transform:rotate(-2deg)}}@keyframes lt-bunny-blink{0%,90%,100%{transform:scaleY(1)}93%{transform:scaleY(.12)}96%{transform:scaleY(1)}}@media (prefers-reduced-motion:reduce){.lt-bunny.is-alive *{animation:none!important}}
+      .litot-boot{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:28px;box-sizing:border-box;background:#f4f4f2;color:#5a5a58;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang SC",sans-serif;z-index:2147483000}
+      .litot-boot-inner{width:min(292px,100%);text-align:center}
+      .litot-boot-inner .lt-bunny{margin:0 auto 6px}
+      .litot-boot-shadow{width:60px;height:7px;margin:0 auto 22px;border-radius:50%;background:rgba(90,90,88,.12);animation:litot-boot-shadow 2.4s ease-in-out infinite}
+      .litot-boot-title{font-size:17px;line-height:1.3;font-weight:650;letter-spacing:-.2px}
+      .litot-boot-note{margin-top:7px;min-height:20px;font-size:13px;line-height:1.5;color:#9a9a96}
+      .litot-boot-dots{display:flex;justify-content:center;gap:7px;margin-top:18px}
+      .litot-boot-dots i{width:6px;height:6px;border-radius:50%;background:#5a5a58;opacity:.25;animation:litot-boot-hop 1.2s ease-in-out infinite}
+      .litot-boot-dots i:nth-child(2){animation-delay:.15s}
+      .litot-boot-dots i:nth-child(3){animation-delay:.3s}
+      .litot-boot-button{margin-top:22px;border:0;border-radius:999px;background:#131315;color:#fff;padding:12px 22px;font-size:15px;font-weight:600;white-space:nowrap}
+      .litot-boot-button:active{transform:scale(.98)}
+      .litot-boot-inner .litot-boot-button{display:block;width:100%}
+      .litot-boot-button-s{margin-top:10px;background:#fff;color:#131315;box-shadow:0 0 0 .5px rgba(0,0,0,.09)}
+      .litot-boot-diag{margin:20px 0 4px}
+      .litot-boot-why{margin-top:12px;font-size:12px;line-height:1.6;color:#9a9a96;word-break:break-all;text-align:left}
+      @keyframes litot-boot-shadow{0%,100%{transform:scaleX(1);opacity:1}50%{transform:scaleX(.82);opacity:.7}}
+      @keyframes litot-boot-hop{0%,60%,100%{transform:translateY(0);opacity:.25}30%{transform:translateY(-5px);opacity:.9}}
+      @media(prefers-reduced-motion:reduce){.litot-boot-shadow,.litot-boot-dots i{animation:none}}
+    </style>
+    <!-- v77.446 · 打字过场（群主定为新的默认启动动画；设置 → 美化 → 加载动画 可以换回小兔）。
          直角复古小窗口 + 打字（颜文字黑、其余浅灰）+ 盲文点阵小兔（src/lib/brailleArt.js 同一份，test 核对一致）。
          画在 #root 外面（React 渲染会整块替换 #root，放里面一渲染就没了）；App 启动后（__litotBooted）进度走满、窗口收成一条线、淡出移除。
          #root 里的静态小兔照旧留着（没启动的判据靠它），只是这时藏起来。点一下过场 = 跳过。
          更新恢复那几页（updateView）在这个模式下也画进这个窗口里。不加任何依赖或外链。 -->
-        <style>
-            html.lt-typing #root .litot-boot {
-                visibility: hidden;
-            }
-            #lt-intro {
-                position: fixed;
-                inset: 0;
-                z-index: 2147483100;
-                background: #fff;
-                color: #3a3a3a;
-                font-family:
-                    "Helvetica Neue",
-                    Helvetica,
-                    -apple-system,
-                    "PingFang SC",
-                    sans-serif;
-                -webkit-font-smoothing: antialiased;
-                transition: opacity 0.45s ease;
-                -webkit-user-select: none;
-                -moz-user-select: none;
-                user-select: none;
-            }
-            #lt-intro.gone {
-                opacity: 0;
-                pointer-events: none;
-            }
-            #lt-intro .q {
-                position: absolute;
-                left: 28px;
-                top: calc(76px + env(safe-area-inset-top));
-                margin: 0;
-                font:
-                    11px/1.9 "SF Mono",
-                    ui-monospace,
-                    Menlo,
-                    monospace;
-                color: #9a9a9a;
-                letter-spacing: 0.02em;
-            }
-            #lt-intro .q .c {
-                color: #cfcfcf;
-            }
-            #lt-intro .q i {
-                font:
-                    400 14px/1 "Didot",
-                    "Bodoni 72",
-                    "Baskerville",
-                    "Times New Roman",
-                    Georgia,
-                    serif;
-                font-style: normal;
-                color: #7a7a7a;
-                letter-spacing: 0.02em;
-                padding: 0 1px;
-            }
-            #lt-intro .sg {
-                position: absolute;
-                right: 28px;
-                bottom: calc(64px + env(safe-area-inset-bottom));
-                text-align: right;
-            }
-            #lt-intro .sg b {
-                display: block;
-                font:
-                    400 20px/1 "Didot",
-                    "Bodoni 72",
-                    "Baskerville",
-                    "Times New Roman",
-                    Georgia,
-                    serif;
-                letter-spacing: 0.06em;
-                color: #8a8a8a;
-            }
-            #lt-intro .sg small {
-                display: block;
-                margin-top: 8px;
-                font:
-                    10.5px/1.4 "SF Mono",
-                    ui-monospace,
-                    Menlo,
-                    monospace;
-                letter-spacing: 0.06em;
-                color: #9a9a9a;
-            }
-            #lt-intro .sg .c {
-                color: #cfcfcf;
-            }
-            #lt-intro .gh {
-                position: absolute;
-                pointer-events: none;
-            }
-            #lt-intro .gh.tr {
-                right: -34px;
-                top: calc(122px + env(safe-area-inset-top));
-                width: 168px;
-                height: 104px;
-            }
-            #lt-intro .gh.bl {
-                left: -14px;
-                bottom: calc(112px + env(safe-area-inset-bottom));
-                width: 186px;
-                height: 118px;
-            }
-            #lt-intro .gw {
-                position: absolute;
-                inset: 0;
-                border: 1px solid #e3e3e3;
-                background: #fff;
-            }
-            #lt-intro .gw.bk {
-                transform: translate(-10px, 10px);
-                border-color: #ededed;
-            }
-            #lt-intro .gb {
-                position: absolute;
-                left: 6px;
-                right: 6px;
-                top: 6px;
-                height: 16px;
-                display: flex;
-                gap: 4px;
-            }
-            #lt-intro .gb i {
-                width: 16px;
-                border: 1px solid #e3e3e3;
-            }
-            #lt-intro .gb b {
-                flex: 1;
-                border: 1px solid #e3e3e3;
-            }
-            #lt-intro .gbow {
-                position: absolute;
-                left: 24px;
-                top: 34px;
-                line-height: 0;
-            }
-            #lt-intro .gl {
-                position: absolute;
-                left: 14px;
-                right: 40px;
-                bottom: 16px;
-                height: 4px;
-                background: radial-gradient(
-                        circle,
-                        #dedede 1px,
-                        transparent 1.3px
-                    )
-                    0 50%/6px 4px repeat-x;
-            }
-            #lt-intro .w {
-                position: absolute;
-                left: 50%;
-                top: 50%;
-                width: min(326px, calc(100% - 44px));
-                transform: translate(-50%, -46%);
-                opacity: 0;
-                background: #fff;
-                box-shadow:
-                    0 0 0 1px #e4e4e4,
-                    0 10px 30px rgba(0, 0, 0, 0.05);
-                transition:
-                    transform 0.55s cubic-bezier(0.2, 0.9, 0.25, 1.08),
-                    opacity 0.35s;
-            }
-            #lt-intro.on .w {
-                transform: translate(-50%, -50%);
-                opacity: 1;
-            }
-            #lt-intro .w.x {
-                animation: lt-crt 0.5s cubic-bezier(0.6, 0, 0.4, 1) forwards;
-            }
-            @keyframes lt-crt {
-                0% {
-                    transform: translate(-50%, -50%);
-                }
-                55% {
-                    transform: translate(-50%, -50%) scale(1, 0.01);
-                }
-                100% {
-                    transform: translate(-50%, -50%) scale(0, 0.01);
-                    opacity: 0;
-                }
-            }
-            #lt-intro .bar {
-                display: flex;
-                gap: 6px;
-                padding: 8px;
-            }
-            #lt-intro .sq {
-                flex: none;
-                width: 30px;
-                height: 30px;
-                display: grid;
-                place-items: center;
-                background: #e6e6e6;
-                font:
-                    500 13px/1 "SF Mono",
-                    ui-monospace,
-                    Menlo,
-                    monospace;
-            }
-            #lt-intro .tt {
-                flex: 1;
-                min-width: 0;
-                height: 30px;
-                display: flex;
-                align-items: center;
-                justify-content: space-between;
-                padding: 0 12px;
-                background: #f3f3f3;
-                font:
-                    12px/1 "SF Mono",
-                    ui-monospace,
-                    Menlo,
-                    monospace;
-                letter-spacing: 0.04em;
-            }
-            #lt-intro .tt em {
-                font-style: normal;
-                font-size: 11px;
-                color: #5a5a5a;
-                letter-spacing: 0;
-                white-space: nowrap;
-            }
-            #lt-intro .dt {
-                height: 14px;
-                background-image:
-                    radial-gradient(circle, #d2d2d2 1.6px, transparent 1.9px),
-                    radial-gradient(circle, #d2d2d2 1.6px, transparent 1.9px);
-                background-size: 12px 14px;
-                background-position:
-                    0 -3.5px,
-                    6px 3.5px;
-            }
-            #lt-intro .mq {
-                overflow: hidden;
-                padding: 7px 0;
-                border-bottom: 1px solid #e4e4e4;
-            }
-            #lt-intro .mq div {
-                display: inline-flex;
-                gap: 16px;
-                padding-left: 16px;
-                white-space: nowrap;
-                font:
-                    600 10px/1 "Helvetica Neue",
-                    -apple-system,
-                    sans-serif;
-                letter-spacing: 0.24em;
-                color: #9a9a9a;
-                animation: lt-mq 14s linear infinite;
-            }
-            #lt-intro .mq i {
-                font-style: normal;
-                color: #c8c8c8;
-            }
-            @keyframes lt-mq {
-                to {
-                    transform: translateX(-50%);
-                }
-            }
-            #lt-intro .bd {
-                position: relative;
-                padding: 22px 20px 20px;
-                min-height: 200px;
-            }
-            #lt-intro .no {
-                font:
-                    11px/1 "SF Mono",
-                    ui-monospace,
-                    Menlo,
-                    monospace;
-                color: #9a9a9a;
-                letter-spacing: 0.06em;
-            }
-            #lt-intro .no mark {
-                background: linear-gradient(transparent 50%, #e9e9e9 50%);
-                color: #3a3a3a;
-                padding: 0 2px;
-            }
-            #lt-intro .ty {
-                margin-top: 16px;
-                min-height: 2.3em;
-                font-size: 27px;
-                line-height: 1.16;
-                letter-spacing: -0.02em;
-                font-weight: 400;
-            }
-            #lt-intro .ty .g {
-                color: #c8c8c8;
-            }
-            #lt-intro .cur {
-                display: inline-block;
-                width: 1.5px;
-                height: 1.02em;
-                margin-left: 2px;
-                vertical-align: -0.17em;
-                background: #3a3a3a;
-            }
-            #lt-intro .cur.i {
-                animation: lt-blink 1s steps(1) infinite;
-            }
-            @keyframes lt-blink {
-                50% {
-                    opacity: 0;
-                }
-            }
-            #lt-intro .zh {
-                margin-top: 14px;
-                padding-right: 110px;
-                min-height: 16px;
-                font:
-                    11.5px/16px -apple-system,
-                    "PingFang SC",
-                    sans-serif;
-                color: #9a9a9a;
-                letter-spacing: 0.08em;
-            }
-            #lt-intro .bn {
-                position: absolute;
-                right: 18px;
-                bottom: 16px;
-                line-height: 0;
-            }
-            #lt-intro .ht {
-                position: absolute;
-                right: 22px;
-                top: 20px;
-                width: 2px;
-                height: 2px;
-            }
-            #lt-intro .btn {
-                display: none;
-                margin-top: 16px;
-                width: calc(100% - 110px);
-                height: 40px;
-                border: 1px solid #3a3a3a;
-                border-radius: 0;
-                background: #3a3a3a;
-                color: #fff;
-                font:
-                    600 13px/1 -apple-system,
-                    "PingFang SC",
-                    sans-serif;
-                letter-spacing: 0.12em;
-            }
-            #lt-intro.manual .btn {
-                display: block;
-            }
-            #lt-intro .ft {
-                display: flex;
-                align-items: center;
-                gap: 10px;
-                padding: 12px 20px 14px;
-                border-top: 1px solid #e4e4e4;
-                font:
-                    10px/1 "SF Mono",
-                    ui-monospace,
-                    Menlo,
-                    monospace;
-                letter-spacing: 0.14em;
-                color: #9a9a9a;
-            }
-            #lt-intro .tk {
-                position: relative;
-                flex: 1;
-                height: 6px;
-                background: radial-gradient(
-                        circle,
-                        #e6e6e6 1.5px,
-                        transparent 1.8px
-                    )
-                    0 50%/7px 6px repeat-x;
-            }
-            #lt-intro .fl {
-                position: absolute;
-                top: 0;
-                bottom: 0;
-                left: 0;
-                width: 0;
-                background: radial-gradient(
-                        circle,
-                        #3a3a3a 1.5px,
-                        transparent 1.8px
-                    )
-                    0 50%/7px 6px repeat-x;
-                transition: width 0.45s ease;
-            }
-            #lt-intro .pc {
-                width: 30px;
-                text-align: right;
-                color: #3a3a3a;
-            }
-            /* 普通版（默认）：C 代码风等宽字，一种颜色，前面灰色提示符，方块光标 */
-            #lt-intro.plain .ty {
-                font:
-                    400 22px/1.3 "SF Mono",
-                    ui-monospace,
-                    Menlo,
-                    monospace;
-                letter-spacing: 0;
-            }
-            #lt-intro.plain .ty::before {
-                content: "> ";
-                color: #c8c8c8;
-            }
-            #lt-intro.plain .ty .g {
-                color: #3a3a3a;
-            }
-            #lt-intro.plain .cur {
-                width: 0.6em;
-                height: 1.05em;
-                vertical-align: -0.2em;
-                margin-left: 1px;
-            }
-            @media (prefers-reduced-motion: reduce) {
-                #lt-intro .cur.i,
-                #lt-intro .mq div {
-                    animation: none;
-                }
-                #lt-intro .w {
-                    transition: none;
-                }
-            }
-        </style>
-        <script
-            type="module"
-            crossorigin
-            src="/ToT/assets/app-8da4ef6d.js"
-        ></script>
-        <link
-            rel="modulepreload"
-            crossorigin
-            href="/ToT/assets/vendor-eedc30bc.js"
-        />
-        <link
-            rel="modulepreload"
-            crossorigin
-            href="/ToT/assets/vendor-react-95fb27ea.js"
-        />
-        <link
-            rel="modulepreload"
-            crossorigin
-            href="/ToT/assets/vendor-motion-cedbdf27.js"
-        />
-        <link
-            rel="modulepreload"
-            crossorigin
-            href="/ToT/assets/vendor-icons-9b064e5e.js"
-        />
-        <link
-            rel="modulepreload"
-            crossorigin
-            href="/ToT/assets/vendor-leaflet-2a0c090c.js"
-        />
-        <link
-            rel="preload"
-            as="style"
-            href="/ToT/assets/vendor-leaflet-4d8e306f.css"
-            data-lt-css
-            onload="
-                this.onload = null;
-                this.rel = 'stylesheet';
-            "
-            onerror="
-                this.onerror = null;
-                this.rel = 'stylesheet';
-            "
-        />
-        <noscript
-            ><link
-                rel="stylesheet"
-                href="/ToT/assets/vendor-leaflet-4d8e306f.css"
-        /></noscript>
-        <link
-            rel="preload"
-            as="style"
-            href="/ToT/assets/index-00c0b99e.css"
-            data-lt-css
-            onload="
-                this.onload = null;
-                this.rel = 'stylesheet';
-            "
-            onerror="
-                this.onerror = null;
-                this.rel = 'stylesheet';
-            "
-        />
-        <noscript
-            ><link rel="stylesheet" href="/ToT/assets/index-00c0b99e.css"
-        /></noscript>
-    </head>
-    <body>
-        <!-- v77.466 群主：选了打字过场，打开还是先出小兔「正在载入」再出打字（两段）；也不要「先藏起来」那种做法（会空白）。
+    <style>
+      html.lt-typing #root .litot-boot{visibility:hidden}
+      #lt-intro{position:fixed;inset:0;z-index:2147483100;background:#fff;color:#3a3a3a;font-family:"Helvetica Neue",Helvetica,-apple-system,"PingFang SC",sans-serif;-webkit-font-smoothing:antialiased;transition:opacity .45s ease;-webkit-user-select:none;-moz-user-select:none;user-select:none}
+      #lt-intro.gone{opacity:0;pointer-events:none}
+      #lt-intro .q{position:absolute;left:28px;top:calc(76px + env(safe-area-inset-top));margin:0;font:11px/1.9 "SF Mono",ui-monospace,Menlo,monospace;color:#9a9a9a;letter-spacing:.02em}
+      #lt-intro .q .c{color:#cfcfcf}
+      #lt-intro .q i{font:400 14px/1 "Didot","Bodoni 72","Baskerville","Times New Roman",Georgia,serif;font-style:normal;color:#7a7a7a;letter-spacing:.02em;padding:0 1px}
+      #lt-intro .sg{position:absolute;right:28px;bottom:calc(64px + env(safe-area-inset-bottom));text-align:right}
+      #lt-intro .sg b{display:block;font:400 20px/1 "Didot","Bodoni 72","Baskerville","Times New Roman",Georgia,serif;letter-spacing:.06em;color:#8a8a8a}
+      #lt-intro .sg small{display:block;margin-top:8px;font:10.5px/1.4 "SF Mono",ui-monospace,Menlo,monospace;letter-spacing:.06em;color:#9a9a9a}
+      #lt-intro .sg .c{color:#cfcfcf}
+      #lt-intro .gh{position:absolute;pointer-events:none}
+      #lt-intro .gh.tr{right:-34px;top:calc(122px + env(safe-area-inset-top));width:168px;height:104px}
+      #lt-intro .gh.bl{left:-14px;bottom:calc(112px + env(safe-area-inset-bottom));width:186px;height:118px}
+      #lt-intro .gw{position:absolute;inset:0;border:1px solid #e3e3e3;background:#fff}
+      #lt-intro .gw.bk{transform:translate(-10px,10px);border-color:#ededed}
+      #lt-intro .gb{position:absolute;left:6px;right:6px;top:6px;height:16px;display:flex;gap:4px}
+      #lt-intro .gb i{width:16px;border:1px solid #e3e3e3}
+      #lt-intro .gb b{flex:1;border:1px solid #e3e3e3}
+      #lt-intro .gbow{position:absolute;left:24px;top:34px;line-height:0}
+      #lt-intro .gl{position:absolute;left:14px;right:40px;bottom:16px;height:4px;background:radial-gradient(circle,#dedede 1px,transparent 1.3px) 0 50%/6px 4px repeat-x}
+      #lt-intro .w{position:absolute;left:50%;top:50%;width:min(326px,calc(100% - 44px));transform:translate(-50%,-46%);opacity:0;background:#fff;box-shadow:0 0 0 1px #e4e4e4,0 10px 30px rgba(0,0,0,.05);transition:transform .55s cubic-bezier(.2,.9,.25,1.08),opacity .35s}
+      #lt-intro.on .w{transform:translate(-50%,-50%);opacity:1}
+      #lt-intro .w.x{animation:lt-crt .5s cubic-bezier(.6,0,.4,1) forwards}
+      @keyframes lt-crt{0%{transform:translate(-50%,-50%)}55%{transform:translate(-50%,-50%) scale(1,.01)}100%{transform:translate(-50%,-50%) scale(0,.01);opacity:0}}
+      #lt-intro .bar{display:flex;gap:6px;padding:8px}
+      #lt-intro .sq{flex:none;width:30px;height:30px;display:grid;place-items:center;background:#e6e6e6;font:500 13px/1 "SF Mono",ui-monospace,Menlo,monospace}
+      #lt-intro .tt{flex:1;min-width:0;height:30px;display:flex;align-items:center;justify-content:space-between;padding:0 12px;background:#f3f3f3;font:12px/1 "SF Mono",ui-monospace,Menlo,monospace;letter-spacing:.04em}
+      #lt-intro .tt em{font-style:normal;font-size:11px;color:#5a5a5a;letter-spacing:0;white-space:nowrap}
+      #lt-intro .dt{height:14px;background-image:radial-gradient(circle,#d2d2d2 1.6px,transparent 1.9px),radial-gradient(circle,#d2d2d2 1.6px,transparent 1.9px);background-size:12px 14px;background-position:0 -3.5px,6px 3.5px}
+      #lt-intro .mq{overflow:hidden;padding:7px 0;border-bottom:1px solid #e4e4e4}
+      #lt-intro .mq div{display:inline-flex;gap:16px;padding-left:16px;white-space:nowrap;font:600 10px/1 "Helvetica Neue",-apple-system,sans-serif;letter-spacing:.24em;color:#9a9a9a;animation:lt-mq 14s linear infinite}
+      #lt-intro .mq i{font-style:normal;color:#c8c8c8}
+      @keyframes lt-mq{to{transform:translateX(-50%)}}
+      #lt-intro .bd{position:relative;padding:22px 20px 20px;min-height:200px}
+      #lt-intro .no{font:11px/1 "SF Mono",ui-monospace,Menlo,monospace;color:#9a9a9a;letter-spacing:.06em}
+      #lt-intro .no mark{background:linear-gradient(transparent 50%,#e9e9e9 50%);color:#3a3a3a;padding:0 2px}
+      #lt-intro .ty{margin-top:16px;min-height:2.3em;font-size:27px;line-height:1.16;letter-spacing:-.02em;font-weight:400}
+      #lt-intro .ty .g{color:#c8c8c8}
+      #lt-intro .cur{display:inline-block;width:1.5px;height:1.02em;margin-left:2px;vertical-align:-.17em;background:#3a3a3a}
+      #lt-intro .cur.i{animation:lt-blink 1s steps(1) infinite}
+      @keyframes lt-blink{50%{opacity:0}}
+      #lt-intro .zh{margin-top:14px;padding-right:110px;min-height:16px;font:11.5px/16px -apple-system,"PingFang SC",sans-serif;color:#9a9a9a;letter-spacing:.08em}
+      #lt-intro .bn{position:absolute;right:18px;bottom:16px;line-height:0}
+      #lt-intro .ht{position:absolute;right:22px;top:20px;width:2px;height:2px}
+      #lt-intro .btn{display:none;margin-top:16px;width:calc(100% - 110px);height:40px;border:1px solid #3a3a3a;border-radius:0;background:#3a3a3a;color:#fff;font:600 13px/1 -apple-system,"PingFang SC",sans-serif;letter-spacing:.12em}
+      #lt-intro.manual .btn{display:block}
+      #lt-intro .ft{display:flex;align-items:center;gap:10px;padding:12px 20px 14px;border-top:1px solid #e4e4e4;font:10px/1 "SF Mono",ui-monospace,Menlo,monospace;letter-spacing:.14em;color:#9a9a9a}
+      #lt-intro .tk{position:relative;flex:1;height:6px;background:radial-gradient(circle,#e6e6e6 1.5px,transparent 1.8px) 0 50%/7px 6px repeat-x}
+      #lt-intro .fl{position:absolute;top:0;bottom:0;left:0;width:0;background:radial-gradient(circle,#3a3a3a 1.5px,transparent 1.8px) 0 50%/7px 6px repeat-x;transition:width .45s ease}
+      #lt-intro .pc{width:30px;text-align:right;color:#3a3a3a}
+      /* 普通版（默认）：C 代码风等宽字，一种颜色，前面灰色提示符，方块光标 */
+      #lt-intro.plain .ty{font:400 22px/1.3 "SF Mono",ui-monospace,Menlo,monospace;letter-spacing:0}
+      #lt-intro.plain .ty::before{content:"> ";color:#c8c8c8}
+      #lt-intro.plain .ty .g{color:#3a3a3a}
+      #lt-intro.plain .cur{width:.6em;height:1.05em;vertical-align:-.2em;margin-left:1px}
+      @media (prefers-reduced-motion:reduce){#lt-intro .cur.i,#lt-intro .mq div{animation:none}#lt-intro .w{transition:none}}
+    </style>
+    <script type="module" crossorigin src="/assets/app-f13583d7.js"></script>
+    <link rel="modulepreload" crossorigin href="/assets/vendor-1a31dd4f.js">
+    <link rel="modulepreload" crossorigin href="/assets/vendor-react-b61afa11.js">
+    <link rel="modulepreload" crossorigin href="/assets/vendor-motion-48287d04.js">
+    <link rel="modulepreload" crossorigin href="/assets/vendor-icons-97b8a215.js">
+    <link rel="modulepreload" crossorigin href="/assets/vendor-leaflet-c2cb8365.js">
+    <link rel="preload" as="style" href="/assets/vendor-leaflet-4d8e306f.css" data-lt-css onload="this.onload=null;this.rel='stylesheet'" onerror="this.onerror=null;this.rel='stylesheet'"><noscript><link rel="stylesheet" href="/assets/vendor-leaflet-4d8e306f.css"></noscript>
+    <link rel="preload" as="style" href="/assets/index-e8c08a54.css" data-lt-css onload="this.onload=null;this.rel='stylesheet'" onerror="this.onerror=null;this.rel='stylesheet'"><noscript><link rel="stylesheet" href="/assets/index-e8c08a54.css"></noscript>
+  </head>
+  <body>
+    <!-- v77.466 群主：选了打字过场，打开还是先出小兔「正在载入」再出打字（两段）；也不要「先藏起来」那种做法（会空白）。
          根源：打字过场的样式和脚本都写在 #root 后面，手机先把 #root 里的小兔画出来，脚本跑到才换。
          改：样式放进 <head>，起过场的脚本挪到 <body> 一开头（#root 之前）—— 页面画出来的第一帧就是选的那一套过场，小兔那套不会先出来。 -->
-        <script>
-            (function () {
-                /* 数据：和 src/lib/brailleArt.js 一字不差（test 核对） */
-                var BR = {
-                    open: [
-                        "⠀⠀⠀⠀⠀⠀⣀⣤⣤⡀⠀⠀⠀⣀⣤⣄⡀",
-                        "⠀⠀⠀⠀⠀⣰⠃⠀⠀⠹⡄⠀⡼⠁⠀⠀⢳",
-                        "⠀⠀⠀⠀⠀⣿⠀⠀⠀⠀⢿⣸⠃⠀⠀⠀⢸⡇",
-                        "⠀⠀⠀⠀⠀⣿⠀⠀⠀⠀⢸⣿⠀⠀⠀⠀⣸",
-                        "⠀⠀⠀⠀⠀⢸⡄⠀⠀⠀⢸⣿⠀⠀⠀⢀⡏",
-                        "⠀⠀⠀⢀⣠⠴⠓⠀⠀⠀⠈⠉⠀⠀⠀⠘⠧⣄⡀",
-                        "⠀⢀⡴⠋⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠙⢦⡀",
-                        "⢀⡞⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⢳⡀",
-                        "⢸⡇⠀⠀⠀⠀⢰⣶⠀⠀⠀⠀⠀⠀⣶⡆⠀⠀⠀⠀⢸⡇",
-                        "⠘⣧⠀⠀⠀⠀⠀⠀⠀⣆⣠⣄⣰⠀⠀⠀⠀⠀⠀⠀⣼⠃",
-                        "⠀⠈⠳⣤⣀⠀⠀⠀⠀⠀⠁⠈⠀⠀⠀⠀⠀⣀⣤⠞⠁",
-                        "⠀⠀⠀⠀⠉⠙⠓⠲⠶⠶⠶⠶⠶⠶⠖⠚⠋⠉",
-                    ],
-                    blink: [
-                        "⠀⠀⠀⠀⠀⠀⣀⣤⣤⡀⠀⠀⠀⣀⣤⣄⡀",
-                        "⠀⠀⠀⠀⠀⣰⠃⠀⠀⠹⡄⠀⡼⠁⠀⠀⢳",
-                        "⠀⠀⠀⠀⠀⣿⠀⠀⠀⠀⢿⣸⠃⠀⠀⠀⢸⡇",
-                        "⠀⠀⠀⠀⠀⣿⠀⠀⠀⠀⢸⣿⠀⠀⠀⠀⣸",
-                        "⠀⠀⠀⠀⠀⢸⡄⠀⠀⠀⢸⣿⠀⠀⠀⢀⡏",
-                        "⠀⠀⠀⢀⣠⠴⠓⠀⠀⠀⠈⠉⠀⠀⠀⠘⠧⣄⡀",
-                        "⠀⢀⡴⠋⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠙⢦⡀",
-                        "⢀⡞⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⢳⡀",
-                        "⢸⡇⠀⠀⠀⢀⣤⣤⡄⠀⠀⠀⠀⢠⣤⣤⡀⠀⠀⠀⢸⡇",
-                        "⠘⣧⠀⠀⠀⠀⠀⠀⠀⣆⣠⣄⣰⠀⠀⠀⠀⠀⠀⠀⣼⠃",
-                        "⠀⠈⠳⣤⣀⠀⠀⠀⠀⠀⠁⠈⠀⠀⠀⠀⠀⣀⣤⠞⠁",
-                        "⠀⠀⠀⠀⠉⠙⠓⠲⠶⠶⠶⠶⠶⠶⠖⠚⠋⠉",
-                    ],
-                    happy: [
-                        "⠀⠀⠀⠀⠀⠀⣀⣤⣤⡀⠀⠀⠀⣀⣤⣄⡀",
-                        "⠀⠀⠀⠀⠀⣰⠃⠀⠀⠹⡄⠀⡼⠁⠀⠀⢳",
-                        "⠀⠀⠀⠀⠀⣿⠀⠀⠀⠀⢿⣸⠃⠀⠀⠀⢸⡇",
-                        "⠀⠀⠀⠀⠀⣿⠀⠀⠀⠀⢸⣿⠀⠀⠀⠀⣸",
-                        "⠀⠀⠀⠀⠀⢸⡄⠀⠀⠀⢸⣿⠀⠀⠀⢀⡏",
-                        "⠀⠀⠀⢀⣠⠴⠓⠀⠀⠀⠈⠉⠀⠀⠀⠘⠧⣄⡀",
-                        "⠀⢀⡴⠋⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠙⢦⡀",
-                        "⢀⡞⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⢳⡀",
-                        "⢸⡇⠀⠀⠀⢀⡴⠶⡄⠀⠀⠀⠀⢠⠶⢦⡀⠀⠀⠀⢸⡇",
-                        "⠘⣧⠀⠀⠀⠀⠀⠀⠁⣆⣠⣄⣰⠈⠀⠀⠀⠀⠀⠀⣼⠃",
-                        "⠀⠈⠳⣤⣀⠀⠀⠀⠀⠀⠁⠈⠀⠀⠀⠀⠀⣀⣤⠞⠁",
-                        "⠀⠀⠀⠀⠉⠙⠓⠲⠶⠶⠶⠶⠶⠶⠖⠚⠋⠉",
-                    ],
-                };
-                var BOW = [
-                    "⠀⣠⠖⠛⠛⠒⠶⢤⡀⠀⠀⠀⠀⠀⠀⢀⡤⠶⠒⠛⠛⠲⣄",
-                    "⠀⢿⠀⠀⠉⠓⠲⢤⣉⡳⣄⣀⣀⣠⢞⣉⡤⠖⠚⠉⠀⠀⡿",
-                    "⠀⠈⠓⠦⣄⣀⡀⠀⠈⠉⣿⣿⣿⣿⠉⠁⠀⢀⣀⣠⠴⠚⠁",
-                    "⠀⠀⠀⠀⠀⠈⠉⠉⠉⢉⡽⢻⡟⢯⡉⠉⠉⠉⠁",
-                    "⠀⠀⠀⠀⠀⠀⠀⠀⣠⠎⣠⠏⠹⣄⠱⣄",
-                    "⠀⠀⠀⠀⠀⢀⡤⠚⠁⡴⠃⠀⠀⠘⢦⠈⠓⢤⡀",
-                    "⠀⠀⠀⠀⠴⠯⡄⣠⠞⠀⠀⠀⠀⠀⠀⠳⣄⢠⠽⠆",
-                    "⠀⠀⠀⠀⠀⠘⠛⠁⠀⠀⠀⠀⠀⠀⠀⠀⠈⠛⠃",
-                ];
-                /* 群主定：默认是普通打字（C 代码风等宽字、一种颜色、前面灰色提示符）。
+    <script>
+      (function(){
+        /* 数据：和 src/lib/brailleArt.js 一字不差（test 核对） */
+        var BR = {"open":["⠀⠀⠀⠀⠀⠀⣀⣤⣤⡀⠀⠀⠀⣀⣤⣄⡀","⠀⠀⠀⠀⠀⣰⠃⠀⠀⠹⡄⠀⡼⠁⠀⠀⢳","⠀⠀⠀⠀⠀⣿⠀⠀⠀⠀⢿⣸⠃⠀⠀⠀⢸⡇","⠀⠀⠀⠀⠀⣿⠀⠀⠀⠀⢸⣿⠀⠀⠀⠀⣸","⠀⠀⠀⠀⠀⢸⡄⠀⠀⠀⢸⣿⠀⠀⠀⢀⡏","⠀⠀⠀⢀⣠⠴⠓⠀⠀⠀⠈⠉⠀⠀⠀⠘⠧⣄⡀","⠀⢀⡴⠋⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠙⢦⡀","⢀⡞⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⢳⡀","⢸⡇⠀⠀⠀⠀⢰⣶⠀⠀⠀⠀⠀⠀⣶⡆⠀⠀⠀⠀⢸⡇","⠘⣧⠀⠀⠀⠀⠀⠀⠀⣆⣠⣄⣰⠀⠀⠀⠀⠀⠀⠀⣼⠃","⠀⠈⠳⣤⣀⠀⠀⠀⠀⠀⠁⠈⠀⠀⠀⠀⠀⣀⣤⠞⠁","⠀⠀⠀⠀⠉⠙⠓⠲⠶⠶⠶⠶⠶⠶⠖⠚⠋⠉"],"blink":["⠀⠀⠀⠀⠀⠀⣀⣤⣤⡀⠀⠀⠀⣀⣤⣄⡀","⠀⠀⠀⠀⠀⣰⠃⠀⠀⠹⡄⠀⡼⠁⠀⠀⢳","⠀⠀⠀⠀⠀⣿⠀⠀⠀⠀⢿⣸⠃⠀⠀⠀⢸⡇","⠀⠀⠀⠀⠀⣿⠀⠀⠀⠀⢸⣿⠀⠀⠀⠀⣸","⠀⠀⠀⠀⠀⢸⡄⠀⠀⠀⢸⣿⠀⠀⠀⢀⡏","⠀⠀⠀⢀⣠⠴⠓⠀⠀⠀⠈⠉⠀⠀⠀⠘⠧⣄⡀","⠀⢀⡴⠋⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠙⢦⡀","⢀⡞⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⢳⡀","⢸⡇⠀⠀⠀⢀⣤⣤⡄⠀⠀⠀⠀⢠⣤⣤⡀⠀⠀⠀⢸⡇","⠘⣧⠀⠀⠀⠀⠀⠀⠀⣆⣠⣄⣰⠀⠀⠀⠀⠀⠀⠀⣼⠃","⠀⠈⠳⣤⣀⠀⠀⠀⠀⠀⠁⠈⠀⠀⠀⠀⠀⣀⣤⠞⠁","⠀⠀⠀⠀⠉⠙⠓⠲⠶⠶⠶⠶⠶⠶⠖⠚⠋⠉"],"happy":["⠀⠀⠀⠀⠀⠀⣀⣤⣤⡀⠀⠀⠀⣀⣤⣄⡀","⠀⠀⠀⠀⠀⣰⠃⠀⠀⠹⡄⠀⡼⠁⠀⠀⢳","⠀⠀⠀⠀⠀⣿⠀⠀⠀⠀⢿⣸⠃⠀⠀⠀⢸⡇","⠀⠀⠀⠀⠀⣿⠀⠀⠀⠀⢸⣿⠀⠀⠀⠀⣸","⠀⠀⠀⠀⠀⢸⡄⠀⠀⠀⢸⣿⠀⠀⠀⢀⡏","⠀⠀⠀⢀⣠⠴⠓⠀⠀⠀⠈⠉⠀⠀⠀⠘⠧⣄⡀","⠀⢀⡴⠋⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠙⢦⡀","⢀⡞⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⢳⡀","⢸⡇⠀⠀⠀⢀⡴⠶⡄⠀⠀⠀⠀⢠⠶⢦⡀⠀⠀⠀⢸⡇","⠘⣧⠀⠀⠀⠀⠀⠀⠁⣆⣠⣄⣰⠈⠀⠀⠀⠀⠀⠀⣼⠃","⠀⠈⠳⣤⣀⠀⠀⠀⠀⠀⠁⠈⠀⠀⠀⠀⠀⣀⣤⠞⠁","⠀⠀⠀⠀⠉⠙⠓⠲⠶⠶⠶⠶⠶⠶⠖⠚⠋⠉"]};
+        var BOW = ["⠀⣠⠖⠛⠛⠒⠶⢤⡀⠀⠀⠀⠀⠀⠀⢀⡤⠶⠒⠛⠛⠲⣄","⠀⢿⠀⠀⠉⠓⠲⢤⣉⡳⣄⣀⣀⣠⢞⣉⡤⠖⠚⠉⠀⠀⡿","⠀⠈⠓⠦⣄⣀⡀⠀⠈⠉⣿⣿⣿⣿⠉⠁⠀⢀⣀⣠⠴⠚⠁","⠀⠀⠀⠀⠀⠈⠉⠉⠉⢉⡽⢻⡟⢯⡉⠉⠉⠉⠁","⠀⠀⠀⠀⠀⠀⠀⠀⣠⠎⣠⠏⠹⣄⠱⣄","⠀⠀⠀⠀⠀⢀⡤⠚⠁⡴⠃⠀⠀⠘⢦⠈⠓⢤⡀","⠀⠀⠀⠀⠴⠯⡄⣠⠞⠀⠀⠀⠀⠀⠀⠳⣄⢠⠽⠆","⠀⠀⠀⠀⠀⠘⠛⠁⠀⠀⠀⠀⠀⠀⠀⠀⠈⠛⠃"];
+        /* 群主定：默认是普通打字（C 代码风等宽字、一种颜色、前面灰色提示符）。
            带颜文字的那版（颜文字黑、其余浅灰）留作草稿备份：KAO 改成 true 就是它 */
-                var KAO = false;
-                var COPY = KAO
-                    ? {
-                          load: [
-                              "loading.txt",
-                              "01",
-                              "please",
-                              "wait",
-                              "n[o.o]w l[o.o]ading",
-                              "正在载入",
-                          ],
-                          update: [
-                              "update.txt",
-                              "00",
-                              "now",
-                              "updating",
-                              "[u_u]pdating, [o.o]ne m[o.o]ment",
-                              "",
-                          ],
-                          manual: [
-                              "update.txt",
-                              "00",
-                              "not",
-                              "finished",
-                              "[T_T] n[o.o]t finished",
-                              "",
-                          ],
-                      }
-                    : {
-                          load: [
-                              "loading.txt",
-                              "01",
-                              "please",
-                              "wait",
-                              "now loading...",
-                              "正在载入",
-                          ],
-                          update: [
-                              "update.txt",
-                              "00",
-                              "now",
-                              "updating",
-                              "updating...",
-                              "",
-                          ],
-                          manual: [
-                              "update.txt",
-                              "00",
-                              "not",
-                              "finished",
-                              "update not finished.",
-                              "",
-                          ],
-                      };
-                /* 盲文点字 → SVG 小圆点（不靠字体：有的字体会把没凸起的点也画成浅灰小圈，iOS 用哪个字体也说不准）。
+        var KAO = false;
+        var COPY = KAO ? {
+          load: ['loading.txt', '01', 'please', 'wait', 'n[o.o]w l[o.o]ading', '正在载入'],
+          update: ['update.txt', '00', 'now', 'updating', '[u_u]pdating, [o.o]ne m[o.o]ment', ''],
+          manual: ['update.txt', '00', 'not', 'finished', '[T_T] n[o.o]t finished', '']
+        } : {
+          load: ['loading.txt', '01', 'please', 'wait', 'now loading...', '正在载入'],
+          update: ['update.txt', '00', 'now', 'updating', 'updating...', ''],
+          manual: ['update.txt', '00', 'not', 'finished', 'update not finished.', '']
+        };
+        /* 盲文点字 → SVG 小圆点（不靠字体：有的字体会把没凸起的点也画成浅灰小圈，iOS 用哪个字体也说不准）。
            和 src/lib/brailleArt.js 的 brailleSvg 同一个算法 */
-                var BITS = [
-                    [0x1, 0, 0],
-                    [0x2, 0, 1],
-                    [0x4, 0, 2],
-                    [0x40, 0, 3],
-                    [0x8, 1, 0],
-                    [0x10, 1, 1],
-                    [0x20, 1, 2],
-                    [0x80, 1, 3],
-                ];
-                function brSvg(rows, p, r, color, cols, lines) {
-                    var w = cols || 0,
-                        c = "";
-                    for (var y = 0; y < rows.length; y++) {
-                        var row = rows[y];
-                        if (row.length > w) w = row.length;
-                        for (var x = 0; x < row.length; x++) {
-                            var v = row.charCodeAt(x) - 0x2800;
-                            if (v <= 0) continue;
-                            for (var b = 0; b < 8; b++)
-                                if (v & BITS[b][0])
-                                    c +=
-                                        '<circle cx="' +
-                                        (
-                                            (x * 2 + BITS[b][1]) * p +
-                                            p / 2
-                                        ).toFixed(2) +
-                                        '" cy="' +
-                                        (
-                                            (y * 4 + BITS[b][2]) * p +
-                                            p / 2
-                                        ).toFixed(2) +
-                                        '" r="' +
-                                        r +
-                                        '"/>';
-                        }
-                    }
-                    return (
-                        '<svg width="' +
-                        (w * 2 * p).toFixed(1) +
-                        '" height="' +
-                        ((lines || rows.length) * 4 * p).toFixed(1) +
-                        '" fill="' +
-                        color +
-                        '" aria-hidden="true">' +
-                        c +
-                        "</svg>"
-                    );
-                }
-                var style = null;
-                try {
-                    style = localStorage.getItem("litot_boot_style");
-                } catch (_) {}
-                var el,
-                    $ = {},
-                    run = 0,
-                    chars = [],
-                    face = "open",
-                    booted = false,
-                    finishing = false,
-                    mode = "",
-                    onDone = null;
+        var BITS = [[0x1, 0, 0], [0x2, 0, 1], [0x4, 0, 2], [0x40, 0, 3], [0x8, 1, 0], [0x10, 1, 1], [0x20, 1, 2], [0x80, 1, 3]];
+        function brSvg(rows, p, r, color, cols, lines){
+          var w = cols || 0, c = '';
+          for (var y = 0; y < rows.length; y++){
+            var row = rows[y]; if (row.length > w) w = row.length;
+            for (var x = 0; x < row.length; x++){
+              var v = row.charCodeAt(x) - 0x2800; if (v <= 0) continue;
+              for (var b = 0; b < 8; b++) if (v & BITS[b][0]) c += '<circle cx="' + ((x * 2 + BITS[b][1]) * p + p / 2).toFixed(2) + '" cy="' + ((y * 4 + BITS[b][2]) * p + p / 2).toFixed(2) + '" r="' + r + '"/>';
+            }
+          }
+          return '<svg width="' + (w * 2 * p).toFixed(1) + '" height="' + ((lines || rows.length) * 4 * p).toFixed(1) + '" fill="' + color + '" aria-hidden="true">' + c + '</svg>';
+        }
+        var style = null;
+        try { style = localStorage.getItem('litot_boot_style'); } catch (_) {}
+        var el, $ = {}, run = 0, chars = [], face = 'open', booted = false, finishing = false, mode = '', onDone = null;
 
-                function build() {
-                    if (el) return;
-                    el = document.createElement("div");
-                    el.id = "lt-intro";
-                    if (!KAO) el.className = "plain";
-                    el.setAttribute("role", "status");
-                    el.setAttribute("aria-live", "polite");
-                    var mq = [
-                            "NOW LOADING",
-                            "LITOT",
-                            "PLEASE WAIT",
-                            "ONE MOMENT",
-                        ],
-                        m = "";
-                    for (var r = 0; r < 2; r++)
-                        for (var i = 0; i < mq.length; i++)
-                            m += "<i>✦</i><span>" + mq[i] + "</span>";
-                    el.innerHTML =
-                        '<p class="q"><span class="c">// </span>loading, one <i>moment</i><br><span class="c">&gt; </span>everything is on its way<span class="c">_</span></p>' +
-                        '<div class="gh tr"><div class="gw bk"></div><div class="gw"><span class="gb"><i></i><b></b></span><span class="gbow"></span></div></div>' +
-                        '<div class="gh bl"><div class="gw"><span class="gb"><i></i><b></b></span><span class="gl"></span></div></div>' +
-                        '<div class="w"><div class="bar"><span class="sq">-</span><span class="tt"><span class="fn"></span><em class="kao">( •ω• )</em></span></div>' +
-                        '<div class="dt"></div><div class="mq"><div>' +
-                        m +
-                        "</div></div>" +
-                        '<div class="bd"><div class="no"></div><div class="ty"></div><div class="zh"></div><button type="button" class="btn">重新载入最新版</button><span class="bn"></span><i class="ht"></i></div>' +
-                        '<div class="ft"><span>LOADING</span><span class="tk"><span class="fl"></span></span><span class="pc">0%</span></div></div>' +
-                        '<div class="sg"><b>LiToT</b><small><span class="c">/* </span>build 77.918<span class="c"> */</span></small></div>';
-                    [
-                        "sq",
-                        "fn",
-                        "kao",
-                        "no",
-                        "ty",
-                        "zh",
-                        "bn",
-                        "fl",
-                        "pc",
-                        "w",
-                        "btn",
-                        "gbow",
-                        "ht",
-                    ].forEach(function (k) {
-                        $[k] = el.querySelector("." + k);
-                    });
-                    $.gbow.innerHTML = brSvg(BOW, 2.2, 0.75, "#cdcdcd");
-                    /* 像素描边小爱心 */
-                    var H = [
-                            ".XX.XX.",
-                            "X..X..X",
-                            "X.....X",
-                            ".X...X.",
-                            "..X.X..",
-                            "...X...",
-                        ],
-                        sh = [];
-                    for (var y = 0; y < H.length; y++)
-                        for (var x = 0; x < 7; x++)
-                            if (H[y].charAt(x) === "X")
-                                sh.push(x * 2 + "px " + y * 2 + "px 0 #3a3a3a");
-                    $.ht.style.boxShadow = sh.join(",");
-                    el.addEventListener("click", function (e) {
-                        if (e.target === $.btn) return;
-                        if (booted || mode === "preview") close(true);
-                    });
-                    document.body.appendChild(el);
-                    setInterval(function () {
-                        var q = "-\\|/";
-                        $.sq.textContent = q.charAt(
-                            (q.indexOf($.sq.textContent) + 1) % 4,
-                        );
-                    }, 140);
-                }
-                function wait(ms, id) {
-                    return new Promise(function (ok, no) {
-                        setTimeout(function () {
-                            id === run ? ok() : no("stop");
-                        }, ms);
-                    });
-                }
-                function rnd(a, b) {
-                    return a + Math.random() * (b - a);
-                }
-                function draw(idle) {
-                    var h = "";
-                    for (var i = 0; i < chars.length; i++)
-                        h +=
-                            '<span class="' +
-                            (chars[i].k ? "k" : "g") +
-                            '">' +
-                            chars[i].ch +
-                            "</span>";
-                    $.ty.innerHTML =
-                        h +
-                        '<span class="cur' +
-                        (idle ? " i" : "") +
-                        '"></span>';
-                }
-                function parse(s) {
-                    var o = [],
-                        k = false;
-                    for (var i = 0; i < s.length; i++) {
-                        var ch = s.charAt(i);
-                        if (ch === "[") {
-                            k = true;
-                            continue;
-                        }
-                        if (ch === "]") {
-                            k = false;
-                            continue;
-                        }
-                        o.push({ ch: ch, k: k });
-                    }
-                    return o;
-                }
-                function bun(f) {
-                    face = f;
-                    $.bn.innerHTML = brSvg(
-                        BR[f === "sleep" ? "blink" : f],
-                        2.3,
-                        0.82,
-                        "#4a4a4a",
-                        22,
-                    );
-                }
-                function prog(p) {
-                    $.fl.style.width = p + "%";
-                    $.pc.textContent = p + "%";
-                }
-                function head(c) {
-                    $.fn.textContent = c[0];
-                    $.no.innerHTML =
-                        c[1] +
-                        ".&nbsp;&nbsp;( <mark>" +
-                        c[2] +
-                        "</mark> " +
-                        c[3] +
-                        " )";
-                }
-                function type(s, id, fast) {
-                    var list = parse(s),
-                        i = 0;
-                    return new Promise(function (ok, no) {
-                        (function step() {
-                            if (id !== run) return no("stop");
-                            if (i >= list.length) {
-                                draw(true);
-                                return ok();
-                            }
-                            var c = list[i++],
-                                p = chars[chars.length - 1];
-                            chars.push(c);
-                            draw(false);
-                            var t = fast
-                                ? 28
-                                : c.ch === " "
-                                  ? rnd(60, 100)
-                                  : rnd(60, 115);
-                            if (!fast && c.k && !(p && p.k)) t += rnd(150, 240);
-                            setTimeout(step, t);
-                        })();
-                    });
-                }
-                function erase(id, fast) {
-                    return wait(fast ? 120 : 650, id).then(function () {
-                        return new Promise(function (ok, no) {
-                            (function step() {
-                                if (id !== run) return no("stop");
-                                if (!chars.length) {
-                                    draw(true);
-                                    return ok();
-                                }
-                                chars.pop();
-                                draw(false);
-                                setTimeout(step, fast ? 12 : 26);
-                            })();
-                        });
-                    });
-                }
-                function life(id) {
-                    wait(rnd(1400, 2400), id)
-                        .then(function () {
-                            if (face === "open") {
-                                bun("blink");
-                                return wait(140, id).then(function () {
-                                    bun("open");
-                                });
-                            }
-                        })
-                        .then(
-                            function () {
-                                life(id);
-                            },
-                            function () {},
-                        );
-                }
-                function printBunny(id) {
-                    var rows = BR.blink,
-                        r = 0;
-                    return new Promise(function (ok, no) {
-                        (function step() {
-                            if (id !== run) return no("stop");
-                            r++;
-                            $.bn.innerHTML = brSvg(
-                                rows.slice(0, r),
-                                2.3,
-                                0.82,
-                                "#4a4a4a",
-                                22,
-                                rows.length,
-                            );
-                            if (r >= rows.length) {
-                                face = "sleep";
-                                return ok();
-                            }
-                            setTimeout(step, 32);
-                        })();
-                    });
-                }
-                function show() {
-                    build();
-                    el.classList.remove("gone", "manual");
-                    $.w.classList.remove("x");
-                    chars = [];
-                    draw(true);
-                    $.zh.textContent = "";
-                    prog(0);
-                    requestAnimationFrame(function () {
-                        el.classList.add("on");
-                    });
-                }
-                function close(quick) {
-                    if (!el || finishing === "closing") return;
-                    finishing = "closing";
-                    run++;
-                    var rm = function () {
-                        if (el && el.parentNode) el.parentNode.removeChild(el);
-                        el = null;
-                        finishing = false;
-                        document.documentElement.classList.remove("lt-typing");
-                        if (onDone) {
-                            var f = onDone;
-                            onDone = null;
-                            f();
-                        }
-                    };
-                    if (quick) {
-                        el.classList.add("gone");
-                        setTimeout(rm, 460);
-                        return;
-                    }
-                    $.w.classList.add("x");
-                    setTimeout(function () {
-                        el && el.classList.add("gone");
-                    }, 420);
-                    setTimeout(rm, 900);
-                }
-                /* 打开 App：只有「载入」这一段（群主：进入 → 载入 → 就绪三段太长，一类场合对应一段就好）。
+        function build(){
+          if (el) return;
+          el = document.createElement('div'); el.id = 'lt-intro'; if (!KAO) el.className = 'plain'; el.setAttribute('role', 'status'); el.setAttribute('aria-live', 'polite');
+          var mq = ['NOW LOADING', 'LITOT', 'PLEASE WAIT', 'ONE MOMENT'], m = '';
+          for (var r = 0; r < 2; r++) for (var i = 0; i < mq.length; i++) m += '<i>✦</i><span>' + mq[i] + '</span>';
+          el.innerHTML =
+            '<p class="q"><span class="c">// </span>loading, one <i>moment</i><br><span class="c">&gt; </span>everything is on its way<span class="c">_</span></p>' +
+            '<div class="gh tr"><div class="gw bk"></div><div class="gw"><span class="gb"><i></i><b></b></span><span class="gbow"></span></div></div>' +
+            '<div class="gh bl"><div class="gw"><span class="gb"><i></i><b></b></span><span class="gl"></span></div></div>' +
+            '<div class="w"><div class="bar"><span class="sq">-</span><span class="tt"><span class="fn"></span><em class="kao">( •ω• )</em></span></div>' +
+            '<div class="dt"></div><div class="mq"><div>' + m + '</div></div>' +
+            '<div class="bd"><div class="no"></div><div class="ty"></div><div class="zh"></div><button type="button" class="btn">重新载入最新版</button><span class="bn"></span><i class="ht"></i></div>' +
+            '<div class="ft"><span>LOADING</span><span class="tk"><span class="fl"></span></span><span class="pc">0%</span></div></div>' +
+            '<div class="sg"><b>LiToT</b><small><span class="c">/* </span>build 78.063<span class="c"> */</span></small></div>';
+          ['sq', 'fn', 'kao', 'no', 'ty', 'zh', 'bn', 'fl', 'pc', 'w', 'btn', 'gbow', 'ht'].forEach(function(k){ $[k] = el.querySelector('.' + k); });
+          $.gbow.innerHTML = brSvg(BOW, 2.2, .75, '#cdcdcd');
+          /* 像素描边小爱心 */
+          var H = ['.XX.XX.', 'X..X..X', 'X.....X', '.X...X.', '..X.X..', '...X...'], sh = [];
+          for (var y = 0; y < H.length; y++) for (var x = 0; x < 7; x++) if (H[y].charAt(x) === 'X') sh.push(x * 2 + 'px ' + y * 2 + 'px 0 #3a3a3a');
+          $.ht.style.boxShadow = sh.join(',');
+          el.addEventListener('click', function(e){ if (e.target === $.btn) return; if (booted || mode === 'preview') close(true); });
+          document.body.appendChild(el);
+          setInterval(function(){ var q = '-\\|/'; $.sq.textContent = q.charAt((q.indexOf($.sq.textContent) + 1) % 4); }, 140);
+        }
+        function wait(ms, id){ return new Promise(function(ok, no){ setTimeout(function(){ id === run ? ok() : no('stop'); }, ms); }); }
+        function rnd(a, b){ return a + Math.random() * (b - a); }
+        function draw(idle){
+          var h = '';
+          for (var i = 0; i < chars.length; i++) h += '<span class="' + (chars[i].k ? 'k' : 'g') + '">' + chars[i].ch + '</span>';
+          $.ty.innerHTML = h + '<span class="cur' + (idle ? ' i' : '') + '"></span>';
+        }
+        function parse(s){ var o = [], k = false; for (var i = 0; i < s.length; i++){ var ch = s.charAt(i); if (ch === '['){ k = true; continue; } if (ch === ']'){ k = false; continue; } o.push({ ch: ch, k: k }); } return o; }
+        function bun(f){ face = f; $.bn.innerHTML = brSvg(BR[f === 'sleep' ? 'blink' : f], 2.3, .82, '#4a4a4a', 22); }
+        function prog(p){ $.fl.style.width = p + '%'; $.pc.textContent = p + '%'; }
+        function head(c){ $.fn.textContent = c[0]; $.no.innerHTML = c[1] + '.&nbsp;&nbsp;( <mark>' + c[2] + '</mark> ' + c[3] + ' )'; }
+        function type(s, id, fast){
+          var list = parse(s), i = 0;
+          return new Promise(function(ok, no){
+            (function step(){
+              if (id !== run) return no('stop');
+              if (i >= list.length){ draw(true); return ok(); }
+              var c = list[i++], p = chars[chars.length - 1];
+              chars.push(c); draw(false);
+              var t = fast ? 28 : (c.ch === ' ' ? rnd(60, 100) : rnd(60, 115));
+              if (!fast && c.k && !(p && p.k)) t += rnd(150, 240);
+              setTimeout(step, t);
+            })();
+          });
+        }
+        function erase(id, fast){
+          return wait(fast ? 120 : 650, id).then(function(){
+            return new Promise(function(ok, no){
+              (function step(){ if (id !== run) return no('stop'); if (!chars.length){ draw(true); return ok(); } chars.pop(); draw(false); setTimeout(step, fast ? 12 : 26); })();
+            });
+          });
+        }
+        function life(id){
+          wait(rnd(1400, 2400), id).then(function(){
+            if (face === 'open'){ bun('blink'); return wait(140, id).then(function(){ bun('open'); }); }
+          }).then(function(){ life(id); }, function(){});
+        }
+        function printBunny(id){
+          var rows = BR.blink, r = 0;
+          return new Promise(function(ok, no){
+            (function step(){ if (id !== run) return no('stop'); r++; $.bn.innerHTML = brSvg(rows.slice(0, r), 2.3, .82, '#4a4a4a', 22, rows.length); if (r >= rows.length){ face = 'sleep'; return ok(); } setTimeout(step, 32); })();
+          });
+        }
+        function show(){ build(); el.classList.remove('gone', 'manual'); $.w.classList.remove('x'); chars = []; draw(true); $.zh.textContent = ''; prog(0); requestAnimationFrame(function(){ el.classList.add('on'); }); }
+        function close(quick){
+          if (!el || finishing === 'closing') return; finishing = 'closing'; run++;
+          var rm = function(){ if (el && el.parentNode) el.parentNode.removeChild(el); el = null; finishing = false; document.documentElement.classList.remove('lt-typing'); if (onDone){ var f = onDone; onDone = null; f(); } };
+          if (quick){ el.classList.add('gone'); setTimeout(rm, 460); return; }
+          $.w.classList.add('x'); setTimeout(function(){ el && el.classList.add('gone'); }, 420); setTimeout(rm, 900);
+        }
+        /* 打开 App：只有「载入」这一段（群主：进入 → 载入 → 就绪三段太长，一类场合对应一段就好）。
            小兔打印出来、打一行字，等 App 好了进度走满、关窗 */
-                function boot() {
-                    var id = ++run;
-                    if (mode !== "preview") mode = "boot";
-                    show();
-                    head(COPY.load);
-                    bun("blink");
-                    $.kao.textContent = "( •ω• )";
-                    wait(150, id)
-                        .then(function () {
-                            return printBunny(id);
-                        })
-                        .then(function () {
-                            bun("open");
-                            life(id);
-                            prog(20);
-                            return type(COPY.load[4], id, booted);
-                        })
-                        .then(function () {
-                            $.zh.textContent = COPY.load[5];
-                            return until(id);
-                        })
-                        .then(function () {
-                            prog(100);
-                            return wait(380, id);
-                        })
-                        .then(function () {
-                            close(false);
-                        })
-                        .catch(function () {});
-                }
-                /* 等 App 好：进度慢慢往 90 爬 */
-                function until(id) {
-                    return new Promise(function (ok, no) {
-                        (function step() {
-                            if (id !== run) return no("stop");
-                            if (booted) return ok();
-                            var p = parseInt($.pc.textContent, 10) || 0;
-                            if (p < 90) prog(p + 1);
-                            setTimeout(step, 150);
-                        })();
-                    });
-                }
-                /* App 启动好了（index.html 的恢复协调器在 __litotBooted 里调） */
-                function done() {
-                    booted = true;
-                    if (!el) return;
-                    if (mode === "status") close(true);
-                    /* 最多再给 4 秒收尾，过了直接撤（无论如何不能挡住 App） */
-                    setTimeout(function () {
-                        if (el && mode === "boot") close(true);
-                    }, 4000);
-                }
-                /* 更新恢复那几页：title / note 是原来那套中文 */
-                function status(stage, title, note, manual, retry) {
-                    var id = ++run;
-                    mode = "status";
-                    show();
-                    var c = manual ? COPY.manual : COPY.update;
-                    head(c);
-                    bun(manual ? "blink" : "open");
-                    el.classList.toggle("manual", !!manual);
-                    $.btn.onclick = retry || null;
-                    $.zh.textContent = title + (note ? " · " + note : "");
-                    prog(
-                        stage === "checking"
-                            ? 20
-                            : stage === "loading"
-                              ? 60
-                              : stage === "finishing"
-                                ? 100
-                                : 0,
-                    );
-                    type(c[4], id, true).catch(function () {});
-                }
-                /* 设置里的预览：和打开 App 时一样，假装 App 2.6 秒后好了 */
-                function preview() {
-                    booted = false;
-                    mode = "preview";
-                    boot();
-                    setTimeout(function () {
-                        booted = true;
-                    }, 2600);
-                }
-                window.__ltIntro = {
-                    done: done,
-                    status: status,
-                    preview: preview,
-                    on: style !== "bunny",
-                };
-                if (style === "bunny") return;
-                try {
-                    document.documentElement.classList.add("lt-typing");
-                    boot();
-                } catch (_) {
-                    document.documentElement.classList.remove("lt-typing");
-                }
+        function boot(){
+          var id = ++run; if (mode !== 'preview') mode = 'boot'; show(); head(COPY.load); bun('blink'); $.kao.textContent = '( •ω• )';
+          wait(150, id).then(function(){ return printBunny(id); })
+            .then(function(){ bun('open'); life(id); prog(20); return type(COPY.load[4], id, booted); })
+            .then(function(){ $.zh.textContent = COPY.load[5]; return until(id); })
+            .then(function(){ prog(100); return wait(380, id); })
+            .then(function(){ close(false); })
+            .catch(function(){});
+        }
+        /* 等 App 好：进度慢慢往 90 爬 */
+        function until(id){
+          return new Promise(function(ok, no){
+            (function step(){
+              if (id !== run) return no('stop');
+              if (booted) return ok();
+              var p = parseInt($.pc.textContent, 10) || 0; if (p < 90) prog(p + 1);
+              setTimeout(step, 150);
             })();
-        </script>
-        <div id="root">
-            <div
-                id="litot-boot"
-                class="litot-boot"
-                role="status"
-                aria-live="polite"
-            >
-                <div class="litot-boot-inner">
-                    <svg
-                        class="lt-bunny is-alive"
-                        width="104"
-                        height="104"
-                        viewBox="0 0 120 120"
-                        aria-hidden="true"
-                    >
-                        <g class="lt-bunny-bob">
-                            <g class="lt-bunny-outline">
-                                <g class="lt-bunny-earl">
-                                    <path
-                                        d="M45.4 65.6 C38.4 53.4 35.5 34.6 39.8 24.5 C43 17.5 50 17.2 53.9 24.2 C58.6 33.7 59.2 50.8 55.8 64.3 Z"
-                                    />
-                                </g>
-                                <g class="lt-bunny-earr">
-                                    <path
-                                        d="M64.7 64.4 C60.8 50.8 62.6 31.9 69.2 23.1 C74 17.2 80.9 18.5 82.9 26.3 C85.2 36.7 81.6 53.4 75.1 65.6 Z"
-                                    />
-                                </g>
-                                <path
-                                    d="M60 57 C87 57 101 71 101 87 C101 103 84 111 60 111 C36 111 19 103 19 87 C19 71 33 57 60 57 Z"
-                                />
-                            </g>
-                            <g class="lt-bunny-fill">
-                                <g class="lt-bunny-earl">
-                                    <path
-                                        d="M45.4 65.6 C38.4 53.4 35.5 34.6 39.8 24.5 C43 17.5 50 17.2 53.9 24.2 C58.6 33.7 59.2 50.8 55.8 64.3 Z"
-                                    />
-                                </g>
-                                <g class="lt-bunny-earr">
-                                    <path
-                                        d="M64.7 64.4 C60.8 50.8 62.6 31.9 69.2 23.1 C74 17.2 80.9 18.5 82.9 26.3 C85.2 36.7 81.6 53.4 75.1 65.6 Z"
-                                    />
-                                </g>
-                                <path
-                                    d="M60 57 C87 57 101 71 101 87 C101 103 84 111 60 111 C36 111 19 103 19 87 C19 71 33 57 60 57 Z"
-                                />
-                            </g>
-                            <ellipse
-                                class="lt-bunny-eye"
-                                cx="44"
-                                cy="88"
-                                rx="3.1"
-                                ry="3.3"
-                            />
-                            <ellipse
-                                class="lt-bunny-eye"
-                                cx="76"
-                                cy="88"
-                                rx="3.1"
-                                ry="3.3"
-                            />
-                            <path
-                                class="lt-bunny-mouth"
-                                d="M54.6 94.6 C56.4 97.4 58.2 97.5 60 94.9 C61.8 97.5 63.6 97.4 65.4 94.6"
-                            />
-                        </g>
-                    </svg>
-                    <div class="litot-boot-shadow" aria-hidden="true"></div>
-                    <div class="litot-boot-title" id="litot-boot-title">
-                        正在载入
-                    </div>
-                    <div class="litot-boot-note" id="litot-boot-note">
-                        LiToT
-                    </div>
-                    <div class="litot-boot-dots" aria-hidden="true">
-                        <i></i><i></i><i></i>
-                    </div>
-                </div>
-            </div>
-        </div>
-        <script>
-            /* 启动画面的文字：刚更新完（恢复流程最后一步带着 __litot_updated 回来）说一声；载入慢时告诉她还在动 */
-            (function () {
-                var t = document.getElementById("litot-boot-title");
-                var n = document.getElementById("litot-boot-note");
-                if (!t || !n) return;
-                if (/[?&]__litot_updated=/.test(location.search)) {
-                    t.textContent = "已更新到新版本";
-                    n.textContent = "正在载入";
-                }
-                window.setTimeout(function () {
-                    if (document.getElementById("litot-boot"))
-                        n.textContent = "网络有点慢，还在载入";
-                }, 5000);
-            })();
-        </script>
-        <script>
-            /* v76.209 · 单通道 PWA 更新协调器。
+          });
+        }
+        /* App 启动好了（index.html 的恢复协调器在 __litotBooted 里调） */
+        function done(){
+          booted = true;
+          if (!el) return;
+          if (mode === 'status') close(true);
+          /* 最多再给 4 秒收尾，过了直接撤（无论如何不能挡住 App） */
+          setTimeout(function(){ if (el && mode === 'boot') close(true); }, 4000);
+        }
+        /* 更新恢复那几页：title / note 是原来那套中文 */
+        function status(stage, title, note, manual, retry){
+          var id = ++run; mode = 'status'; show(); var c = manual ? COPY.manual : COPY.update; head(c); bun(manual ? 'blink' : 'open');
+          el.classList.toggle('manual', !!manual); $.btn.onclick = retry || null;
+          $.zh.textContent = title + (note ? ' · ' + note : '');
+          prog(stage === 'checking' ? 20 : stage === 'loading' ? 60 : stage === 'finishing' ? 100 : 0);
+          type(c[4], id, true).catch(function(){});
+        }
+        /* 设置里的预览：和打开 App 时一样，假装 App 2.6 秒后好了 */
+        function preview(){
+          booted = false; mode = 'preview'; boot();
+          setTimeout(function(){ booted = true; }, 2600);
+        }
+        window.__ltIntro = { done: done, status: status, preview: preview, on: style !== 'bunny', hide: function(){ if (el) close(true); } };
+        if (style === 'bunny') return;
+        try {
+          document.documentElement.classList.add('lt-typing');
+          boot();
+        } catch (_) { document.documentElement.classList.remove('lt-typing'); }
+      })();
+    </script>
+    <div id="root"><div id="litot-boot" class="litot-boot" role="status" aria-live="polite"><div class="litot-boot-inner"><svg class="lt-bunny is-alive" width="104" height="104" viewBox="0 0 120 120" aria-hidden="true"><g class="lt-bunny-bob"><g class="lt-bunny-outline"><g class="lt-bunny-earl"><path d="M45.4 65.6 C38.4 53.4 35.5 34.6 39.8 24.5 C43 17.5 50 17.2 53.9 24.2 C58.6 33.7 59.2 50.8 55.8 64.3 Z"/></g><g class="lt-bunny-earr"><path d="M64.7 64.4 C60.8 50.8 62.6 31.9 69.2 23.1 C74 17.2 80.9 18.5 82.9 26.3 C85.2 36.7 81.6 53.4 75.1 65.6 Z"/></g><path d="M60 57 C87 57 101 71 101 87 C101 103 84 111 60 111 C36 111 19 103 19 87 C19 71 33 57 60 57 Z"/></g><g class="lt-bunny-fill"><g class="lt-bunny-earl"><path d="M45.4 65.6 C38.4 53.4 35.5 34.6 39.8 24.5 C43 17.5 50 17.2 53.9 24.2 C58.6 33.7 59.2 50.8 55.8 64.3 Z"/></g><g class="lt-bunny-earr"><path d="M64.7 64.4 C60.8 50.8 62.6 31.9 69.2 23.1 C74 17.2 80.9 18.5 82.9 26.3 C85.2 36.7 81.6 53.4 75.1 65.6 Z"/></g><path d="M60 57 C87 57 101 71 101 87 C101 103 84 111 60 111 C36 111 19 103 19 87 C19 71 33 57 60 57 Z"/></g><ellipse class="lt-bunny-eye" cx="44" cy="88" rx="3.1" ry="3.3"/><ellipse class="lt-bunny-eye" cx="76" cy="88" rx="3.1" ry="3.3"/><path class="lt-bunny-mouth" d="M54.6 94.6 C56.4 97.4 58.2 97.5 60 94.9 C61.8 97.5 63.6 97.4 65.4 94.6"/></g></svg><div class="litot-boot-shadow" aria-hidden="true"></div><div class="litot-boot-title" id="litot-boot-title">正在载入</div><div class="litot-boot-note" id="litot-boot-note">LiToT</div><div class="litot-boot-dots" aria-hidden="true"><i></i><i></i><i></i></div></div></div></div>
+    <script>
+      /* 启动画面的文字：刚更新完（恢复流程最后一步带着 __litot_updated 回来）说一声；载入慢时告诉她还在动 */
+      (function(){
+        var t = document.getElementById('litot-boot-title');
+        var n = document.getElementById('litot-boot-note');
+        if (!t || !n) return;
+        if (/[?&]__litot_updated=/.test(location.search)) { t.textContent = '已更新到新版本'; n.textContent = '正在载入'; }
+        window.setTimeout(function(){
+          if (document.getElementById('litot-boot')) n.textContent = '网络有点慢，还在载入';
+        }, 5000);
+      })();
+    </script>
+    <script>
+      /* v76.209 · 单通道 PWA 更新协调器。
          更新时只允许这里触发一次导航；Service Worker 不再同时强制 navigate，
          避免一次部署形成两到三条刷新链。 */
-            (function () {
-                /* v77.241 测试版（/beta/）不跑这一套：它不注册自己的 Service Worker，版本号也和根目录的 sw.js 对不上，
+      (function(){
+        /* v77.241 测试版（/beta/）不跑这一套：它不注册自己的 Service Worker，版本号也和根目录的 sw.js 对不上，
            跑下去会被判成「需要更新」反复刷新。测试版用正式版那一个 SW */
-                if (/^\/beta(\/|$)/.test(location.pathname)) return;
-                /* v76.348 这两条状态以前都在 **sessionStorage** 里，那是"闪退闪进"的根。
+        if (/^\/beta(\/|$)/.test(location.pathname)) return;
+        /* v76.348 这两条状态以前都在 **sessionStorage** 里，那是"闪退闪进"的根。
            sessionStorage 的寿命是一个会话：
              · 装到主屏的 PWA 每次冷启动都是**全新会话** —— 去重键是空的，
                于是同一个 SW 版本可以被反复当成"新版本"，一次次触发整套恢复；
              · 而恢复本身就是 location.replace 重载，外面看就是一直闪。
            换成 localStorage：**同一个 SW 版本这辈子只受控刷新一次**。 */
-                var KEY = "__litot_pwa_recovery_v4";
-                /* v76.812 这个页面自己属于哪一版（和下面 register 的地址是同一个，升版时两处一起改） */
-                var SW_URL = "/ToT/sw.js?v=77.918";
-                var PAGE_SW_VERSION = "v" + SW_URL.split("v=")[1];
-                var HANDLED_SW_KEY = "__litot_sw_handled_version_v2";
-                var running = false;
-                var booted = false;
-                var stageTimer = 0;
+        var KEY = '__litot_pwa_recovery_v4';
+        /* v76.812 这个页面自己属于哪一版（和下面 register 的地址是同一个，升版时两处一起改） */
+        var SW_URL = '/sw.js?v=78.063';
+        var PAGE_SW_VERSION = 'v' + SW_URL.split('v=')[1];
+        var HANDLED_SW_KEY = '__litot_sw_handled_version_v2';
+        var running = false;
+        var booted = false;
+        var stageTimer = 0;
 
-                /* localStorage 在隐私模式 / 存储被禁时会直接抛，这里的每一处读写都得兜住 ——
+        /* localStorage 在隐私模式 / 存储被禁时会直接抛，这里的每一处读写都得兜住 ——
            兜不住的话恢复逻辑自己就会抛异常，比它要修的问题更糟。 */
-                function store() {
-                    try {
-                        return window.localStorage;
-                    } catch (_) {
-                        return null;
-                    }
-                }
-                function readKV(k) {
-                    var s = store();
-                    if (!s) return null;
-                    try {
-                        return s.getItem(k);
-                    } catch (_) {
-                        return null;
-                    }
-                }
-                function writeKV(k, v) {
-                    var s = store();
-                    if (!s) return;
-                    try {
-                        s.setItem(k, v);
-                    } catch (_) {}
-                }
+        function store(){
+          try { return window.localStorage; } catch (_) { return null; }
+        }
+        function readKV(k){
+          var s = store(); if (!s) return null;
+          try { return s.getItem(k); } catch (_) { return null; }
+        }
+        function writeKV(k, v){
+          var s = store(); if (!s) return;
+          try { s.setItem(k, v); } catch (_) {}
+        }
 
-                function readState() {
-                    try {
-                        return JSON.parse(readKV(KEY) || "{}");
-                    } catch (_) {
-                        return {};
-                    }
-                }
+        function readState(){
+          try { return JSON.parse(readKV(KEY) || '{}'); }
+          catch (_) { return {}; }
+        }
 
-                function updateView(stage, reason) {
-                    var root = document.getElementById("root");
-                    if (!root) return;
-                    var labels = {
-                        checking: ["正在检查新版本", "确认页面资源是否完整"],
-                        loading: ["正在载入新版本", "同步最新界面与功能"],
-                        finishing: ["即将完成", "马上回到 LiToT"],
-                        manual: ["更新没有完成", "聊天数据仍安全保存在本机"],
-                    };
-                    var copy = labels[stage] || labels.loading;
-                    var manual = stage === "manual";
-                    /* v76.771 和启动画面同一套（head 里的 .litot-boot / .lt-bunny 样式）：兔子 + 文字 + 三颗小圆点；要手动点时兔子不动，换成按钮 */
-                    var bunny =
-                        '<svg class="lt-bunny is-alive" width="104" height="104" viewBox="0 0 120 120" aria-hidden="true"><g class="lt-bunny-bob"><g class="lt-bunny-outline"><g class="lt-bunny-earl"><path d="M45.4 65.6 C38.4 53.4 35.5 34.6 39.8 24.5 C43 17.5 50 17.2 53.9 24.2 C58.6 33.7 59.2 50.8 55.8 64.3 Z"/></g><g class="lt-bunny-earr"><path d="M64.7 64.4 C60.8 50.8 62.6 31.9 69.2 23.1 C74 17.2 80.9 18.5 82.9 26.3 C85.2 36.7 81.6 53.4 75.1 65.6 Z"/></g><path d="M60 57 C87 57 101 71 101 87 C101 103 84 111 60 111 C36 111 19 103 19 87 C19 71 33 57 60 57 Z"/></g><g class="lt-bunny-fill"><g class="lt-bunny-earl"><path d="M45.4 65.6 C38.4 53.4 35.5 34.6 39.8 24.5 C43 17.5 50 17.2 53.9 24.2 C58.6 33.7 59.2 50.8 55.8 64.3 Z"/></g><g class="lt-bunny-earr"><path d="M64.7 64.4 C60.8 50.8 62.6 31.9 69.2 23.1 C74 17.2 80.9 18.5 82.9 26.3 C85.2 36.7 81.6 53.4 75.1 65.6 Z"/></g><path d="M60 57 C87 57 101 71 101 87 C101 103 84 111 60 111 C36 111 19 103 19 87 C19 71 33 57 60 57 Z"/></g><ellipse class="lt-bunny-eye" cx="44" cy="88" rx="3.1" ry="3.3"/><ellipse class="lt-bunny-eye" cx="76" cy="88" rx="3.1" ry="3.3"/><path class="lt-bunny-mouth" d="M54.6 94.6 C56.4 97.4 58.2 97.5 60 94.9 C61.8 97.5 63.6 97.4 65.4 94.6"/></g></svg>';
-                    root.innerHTML =
-                        '<div class="litot-boot" role="status" aria-live="polite">' +
-                        '<div class="litot-boot-inner">' +
-                        (manual
-                            ? bunny.replace(" is-alive", "") +
-                              '<div style="height:22px"></div>'
-                            : bunny +
-                              '<div class="litot-boot-shadow" aria-hidden="true"></div>') +
-                        '<div class="litot-boot-title">' +
-                        copy[0] +
-                        "</div>" +
-                        '<div class="litot-boot-note">' +
-                        copy[1] +
-                        "</div>" +
-                        (manual
-                            ? '<button id="litot-manual-recover" class="litot-boot-button">重新载入最新版</button>'
-                            : '<div class="litot-boot-dots" aria-hidden="true"><i></i><i></i><i></i></div>') +
-                        "</div>" +
-                        "</div>";
-                    /* v77.446 打字过场模式：更新那几页也画进同一个窗口（#root 里的这套照旧画着，只是被盖住） */
-                    if (window.__ltIntro && window.__ltIntro.on) {
-                        window.__ltIntro.status(
-                            stage,
-                            copy[0],
-                            copy[1],
-                            manual,
-                            manual
-                                ? function () {
-                                      var b = document.getElementById(
-                                          "litot-manual-recover",
-                                      );
-                                      if (b) b.click();
-                                  }
-                                : null,
-                        );
-                    }
-                    if (manual) {
-                        var button = document.getElementById(
-                            "litot-manual-recover",
-                        );
-                        if (button)
-                            button.onclick = function () {
-                                /* KEY 已经搬到 localStorage 了（见上面那段）——
+        /* v77.978 群主：五六个人更新后一直卡在「正在更新 / 更新没有完成」，进得去主页又很快被拉回来，删掉重装才好（数据全没了）。
+           查到的根源（本地按「先装旧版、再发新版」实测过）：
+             ① 页面里任何一次网络请求失败（安卓 / Chrome 的说法是 "Failed to fetch"：接口连不上、图片 / 语音没下来）都被当成「更新坏了」，
+                整页重载、清掉缓存 —— 打着电话突然回到加载页也是这一条；
+             ② 别的网站的脚本 / 样式只要地址里带 /assets/ 或 /src/ 载不下来，也被当成我们自己的文件坏了；
+             ③ 按需页面下载失败走的是「强制」恢复，不进次数账，可以一直重载下去；
+             ④ App 已经在用了，恢复照样直接整页重载 —— 外面看就是「进去了又被拉回加载页」，反复几轮就停在「更新没有完成」，
+                那颗按钮做的还是同一件事，只能删掉重装。
+           改：①② 只认我们自己的页面文件；③ 不再绕过次数账；④ App 启动完之后不再自动整页重载，改成弹窗写明出了什么问题，由她点；
+           「更新没有完成」那一页写明这几次是因为什么，并加一颗「先进入 App」—— 这段时间不再自动更新，能进去导出备份，数据不用删。
+           每次恢复的原因记在 __litot_recover_log（最近 8 条），那一页和弹窗都显示。 */
+        var LOG_KEY = '__litot_recover_log';
+        var PAUSE_KEY = '__litot_recover_pause';
+        var PAUSE_MS = 30 * 60000;
+        var REASON_TEXT = {
+          'sw-update': '检测到新版本',
+          'asset-error': '页面文件没有载入',
+          'asset-load-failed': '页面文件没有载入（本机缓存）',
+          'module-rejection': '页面的一部分没有载入',
+          'boot-timeout': '启动超时',
+          'css-missing': '样式没有生效',
+          manual: '手动重新载入'
+        };
+        function readLog(){ try { var a = JSON.parse(readKV(LOG_KEY) || '[]'); return Array.isArray(a) ? a : []; } catch (_) { return []; } }
+        function noteLog(reason, detail, acted){
+          var a = readLog();
+          a.push({ at: Date.now(), reason: reason || 'unknown', detail: String(detail || '').slice(0, 160), booted: booted, page: PAGE_SW_VERSION, acted: acted });
+          writeKV(LOG_KEY, JSON.stringify(a.slice(-8)));
+        }
+        function paused(){ var t = Number(readKV(PAUSE_KEY) || 0); return t && Date.now() < t; }
+        function esc(t){ return String(t).replace(/[&<>"]/g, function(ch){ return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]; }); }
+        function hm(at){ var d = new Date(at); return (d.getHours() < 10 ? '0' : '') + d.getHours() + ':' + (d.getMinutes() < 10 ? '0' : '') + d.getMinutes(); }
+        /* 最近几次的原因，给「更新没有完成」那一页和弹窗用 */
+        function logLines(n){
+          return readLog().slice(-(n || 3)).map(function(x){
+            return hm(x.at) + ' ' + (REASON_TEXT[x.reason] || x.reason) + (x.detail ? '：' + x.detail : '');
+          });
+        }
+
+        function updateView(stage, reason){
+          var root = document.getElementById('root');
+          if (!root) return;
+          var labels = {
+            checking: ['正在检查新版本', '确认页面资源是否完整'],
+            loading: ['正在载入新版本', '同步最新界面与功能'],
+            finishing: ['即将完成', '马上回到 LiToT'],
+            manual: ['更新没有完成', '聊天数据仍安全保存在本机']
+          };
+          var copy = labels[stage] || labels.loading;
+          var manual = stage === 'manual';
+          /* v76.771 和启动画面同一套（head 里的 .litot-boot / .lt-bunny 样式）：兔子 + 文字 + 三颗小圆点；要手动点时兔子不动，换成按钮 */
+          var bunny = '<svg class="lt-bunny is-alive" width="104" height="104" viewBox="0 0 120 120" aria-hidden="true"><g class="lt-bunny-bob"><g class="lt-bunny-outline"><g class="lt-bunny-earl"><path d="M45.4 65.6 C38.4 53.4 35.5 34.6 39.8 24.5 C43 17.5 50 17.2 53.9 24.2 C58.6 33.7 59.2 50.8 55.8 64.3 Z"/></g><g class="lt-bunny-earr"><path d="M64.7 64.4 C60.8 50.8 62.6 31.9 69.2 23.1 C74 17.2 80.9 18.5 82.9 26.3 C85.2 36.7 81.6 53.4 75.1 65.6 Z"/></g><path d="M60 57 C87 57 101 71 101 87 C101 103 84 111 60 111 C36 111 19 103 19 87 C19 71 33 57 60 57 Z"/></g><g class="lt-bunny-fill"><g class="lt-bunny-earl"><path d="M45.4 65.6 C38.4 53.4 35.5 34.6 39.8 24.5 C43 17.5 50 17.2 53.9 24.2 C58.6 33.7 59.2 50.8 55.8 64.3 Z"/></g><g class="lt-bunny-earr"><path d="M64.7 64.4 C60.8 50.8 62.6 31.9 69.2 23.1 C74 17.2 80.9 18.5 82.9 26.3 C85.2 36.7 81.6 53.4 75.1 65.6 Z"/></g><path d="M60 57 C87 57 101 71 101 87 C101 103 84 111 60 111 C36 111 19 103 19 87 C19 71 33 57 60 57 Z"/></g><ellipse class="lt-bunny-eye" cx="44" cy="88" rx="3.1" ry="3.3"/><ellipse class="lt-bunny-eye" cx="76" cy="88" rx="3.1" ry="3.3"/><path class="lt-bunny-mouth" d="M54.6 94.6 C56.4 97.4 58.2 97.5 60 94.9 C61.8 97.5 63.6 97.4 65.4 94.6"/></g></svg>';
+          root.innerHTML =
+            '<div class="litot-boot" role="status" aria-live="polite">' +
+              '<div class="litot-boot-inner">' +
+                (manual ? bunny.replace(' is-alive', '') + '<div style="height:22px"></div>' : bunny + '<div class="litot-boot-shadow" aria-hidden="true"></div>') +
+                '<div class="litot-boot-title">' + copy[0] + '</div>' +
+                '<div class="litot-boot-note">' + copy[1] + '</div>' +
+                (manual
+                  ? '<div id="litot-diag" class="litot-boot-diag"></div>' +
+                    (window.__ltShell ? '' : '<div class="litot-boot-why">' + logLines(3).map(function(l){ return '<div>' + esc(l) + '</div>'; }).join('') + '</div>') +
+                    '<button id="litot-manual-recover" class="litot-boot-button">重新载入最新版</button>' +
+                    '<button id="litot-manual-skip" class="litot-boot-button litot-boot-button-s">先进入 App</button>' +
+                    (window.androidBridge || (window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.bridge) || (window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform()) ? '<button id="litot-manual-guide" class="litot-boot-button litot-boot-button-s">更新 App 安装包</button>' : '') +
+''
+                  : '<div class="litot-boot-dots" aria-hidden="true"><i></i><i></i><i></i></div>') +
+              '</div>' +
+            '</div>';
+          /* v77.446 打字过场模式：更新那几页也画进同一个窗口（#root 里的这套照旧画着，只是被盖住）
+             v77.978「更新没有完成」那一页要写原因、有两颗按钮，打字窗口放不下：撤掉窗口，露出 #root 里这一页 */
+          if (manual && window.__ltIntro && window.__ltIntro.hide) window.__ltIntro.hide();
+          else if (window.__ltIntro && window.__ltIntro.on) {
+            window.__ltIntro.status(stage, copy[0], copy[1], manual, manual ? function(){ var b = document.getElementById('litot-manual-recover'); if (b) b.click(); } : null);
+          }
+          if (manual) {
+            var button = document.getElementById('litot-manual-recover');
+            if (button) button.onclick = function(){
+              /* KEY 已经搬到 localStorage 了（见上面那段）——
                  这里还删 sessionStorage 的话，这颗"重新载入"按钮就是个空操作：
                  限流器一直是满的，按几次都只会再看到这一页。 */
-                                var st = store();
-                                if (st) {
-                                    try {
-                                        st.removeItem(KEY);
-                                    } catch (_) {}
-                                }
-                                running = false;
-                                recover(reason || "manual", true);
-                            };
-                    }
-                }
+              var st = store();
+              if (st) { try { st.removeItem(KEY); } catch (_) {} }
+              running = false;
+              recover(reason || 'manual', true);
+            };
+            var skip = document.getElementById('litot-manual-skip');
+            if (skip) skip.onclick = function(){
+              writeKV(PAUSE_KEY, String(Date.now() + PAUSE_MS));
+              var st2 = store();
+              if (st2) { try { st2.removeItem(KEY); } catch (_) {} }
+              var inv = /[?&]invite=([^&#]*)/.exec(location.search);
+              location.replace('/?__litot_skip=' + Date.now() + (inv ? '&invite=' + inv[1] : ''));
+            };
+            /* v77.994 判断原因，写在那一页上（同一套卡片：原因 + 点开看详细信息） */
+            var gb = document.getElementById('litot-manual-guide');
+            if (gb) gb.onclick = function(){ if (window.__ltShell) window.__ltShell.guide(); };
+            if (window.__ltShell) {
+              var last = readLog().slice(-1)[0] || {};
+              window.__ltShell.diagnose(failedFile(last.detail), { reason: (REASON_TEXT[last.reason] || last.reason || reason) + '（' + (last.reason || reason) + '）', detail: last.detail || '' }).then(function(d){
+                var box = document.getElementById('litot-diag');
+                if (!box) return;
+                window.__ltShell.inline(box, d);
+                if (d.kind === 'shell-old' && gb) { gb.className = 'litot-boot-button'; gb.textContent = '更新安装包'; gb.parentNode.insertBefore(gb, document.querySelector('#litot-manual-recover')); }
+              }, function(){});
+            }
+          }
+        }
 
-                function showManualRecovery(reason) {
-                    running = false;
-                    clearTimeout(stageTimer);
-                    updateView("manual", reason);
-                }
+        function showManualRecovery(reason){
+          running = false;
+          clearTimeout(stageTimer);
+          updateView('manual', reason);
+        }
 
-                function recover(reason, force) {
-                    if (running) return;
-                    var now = Date.now();
-                    var state = readState();
-                    var recent = state.at && now - state.at < 90000;
-                    var count = force
-                        ? 1
-                        : recent
-                          ? Number(state.count || 0) + 1
-                          : 1;
-                    if (count > 2) {
-                        showManualRecovery(reason);
-                        return;
-                    }
+        /* v77.978 App 已经在用了：不自动整页重载，弹窗说明、由她点（见上面 LOG_KEY 那段 ④） */
+        var asking = false;
+        /* v77.994 出错文件名（asset-error 给的是文件名；module-rejection 给的是一句话，里面带地址） */
+        function failedFile(detail){ var m = /([A-Za-z0-9_-]+-[A-Za-z0-9_-]{8}\.(?:js|css))/.exec(String(detail || '')); return m ? m[1] : ''; }
+        function askReload(reason, detail){
+          if (asking || !window.__ltRescue || !window.__ltRescue.notice) return false;
+          asking = true;
+          /* v77.994 先判断是网络、版本文件对不上、还是外壳太旧（window.__ltShell，见本文件最后一段），再说给她听；判断最多十来秒，判断不出就照旧问 */
+          if (window.__ltShell && reason !== 'sw-update') {
+            var said = false;
+            var plain = function(){ if (said) return; said = true; askPlain(reason, detail); };
+            setTimeout(plain, 12000);
+            window.__ltShell.diagnose(failedFile(detail), { reason: (REASON_TEXT[reason] || reason) + '（' + reason + '）', detail: detail }).then(function(d){
+              if (said) return; said = true;
+              var old = d.kind === 'shell-old';
+              window.__ltShell.dialog(d, {
+                primary: old ? '更新安装包' : '重新载入',
+                secondary: '稍后',
+                onPrimary: function(){ asking = false; if (old) window.__ltShell.guide({ title: d.title }); else recover(reason, true, detail); },
+                onCancel: function(){ asking = false; }
+              });
+            }, plain);
+            return true;
+          }
+          return askPlain(reason, detail);
+        }
+        function askPlain(reason, detail){
+          window.__ltRescue.notice({
+            title: reason === 'sw-update' ? 'LiToT 有新版本' : '有一部分页面没有载入',
+            lines: [
+              detail ? '系统报的是：' + detail : (REASON_TEXT[reason] || reason) + '。',
+              reason === 'sw-update' ? '载入新版本会重新打开 App，聊天数据保存在本机，不受影响。' : '多半是刚发了新版本，或者网络没连上。重新载入会拿最新版本；聊天数据保存在本机，不受影响。'
+            ],
+            primary: '载入新版本',
+            secondary: '稍后',
+            onPrimary: function(){ asking = false; recover(reason, true, detail); },
+            onCancel: function(){ asking = false; }
+          });
+          return true;
+        }
 
-                    running = true;
-                    /* 这条账**不在开机时清掉**（以前是 __litotBooted 清的）。
+        function recover(reason, force, detail){
+          if (running) return;
+          if (!force) {
+            /* 「先进入 App」之后这段时间不自动重载；App 已经启动完的也不自动重载 —— 都改成问她 */
+            if (paused() || (booted && reason !== 'css-missing')) {
+              noteLog(reason, detail, 'asked');
+              if (!askReload(reason, detail) && !booted) showManualRecovery(reason);
+              return;
+            }
+          }
+          var now = Date.now();
+          var state = readState();
+          var recent = state.at && now - state.at < 90000;
+          var count = force ? 1 : (recent ? Number(state.count || 0) + 1 : 1);
+          if (count > 2) {
+            noteLog(reason, detail, 'stopped');
+            showManualRecovery(reason);
+            return;
+          }
+          noteLog(reason, detail, force ? 'forced' : 'auto');
+
+          running = true;
+          /* 这条账**不在开机时清掉**（以前是 __litotBooted 清的）。
              清掉的话，"能启动但启动完就崩"这一类问题每一轮都从 1 数起，
              限流器永远不触发 —— 那就是一个真正停不下来的重载循环。
              现在靠时间衰减：90 秒内没再恢复过，下一次自然从 1 开始。 */
-                    writeKV(
-                        KEY,
-                        JSON.stringify({
-                            at: now,
-                            count: count,
-                            reason: reason || "unknown",
-                        }),
-                    );
-                    updateView("checking", reason);
-                    stageTimer = window.setTimeout(function () {
-                        updateView("loading", reason);
-                    }, 280);
+          writeKV(KEY, JSON.stringify({ at: now, count: count, reason: reason || 'unknown' }));
+          updateView('checking', reason);
+          stageTimer = window.setTimeout(function(){ updateView('loading', reason); }, 280);
 
-                    var jobs = [];
-                    if ("serviceWorker" in navigator) {
-                        jobs.push(
-                            navigator.serviceWorker
-                                .register(SW_URL, {
-                                    scope: "/ToT/",
-                                    updateViaCache: "none",
-                                })
-                                .then(function (reg) {
-                                    return reg.update().catch(function () {});
-                                })
-                                .catch(function () {}),
-                        );
-                    }
-                    if (window.caches) {
-                        jobs.push(
-                            caches
-                                .keys()
-                                .then(function (keys) {
-                                    /* v76.812 只是来了新版本时，按 hash 命名的文件缓存留着（文件名就是内容，旧的不会被用到）；
+          var jobs = [];
+          if ('serviceWorker' in navigator) {
+            jobs.push(
+              navigator.serviceWorker.register(SW_URL, {
+                scope: '/',
+                updateViaCache: 'none'
+              }).then(function(reg){
+                return reg.update().catch(function(){});
+              }).catch(function(){})
+            );
+          }
+          if (window.caches) {
+            jobs.push(
+              caches.keys().then(function(keys){
+                /* v76.812 只是来了新版本时，按 hash 命名的文件缓存留着（文件名就是内容，旧的不会被用到）；
                    资源加载出错时才连它一起清 */
-                                    /* v77.214 启动超时多半是网慢，不是文件坏了：同样留着已下好的文件，不然重新载入又得从头下 */
-                                    var keep =
-                                        reason === "sw-update" ||
-                                        reason === "boot-timeout";
-                                    return Promise.all(
-                                        keys
-                                            .filter(function (key) {
-                                                return (
-                                                    key.startsWith(
-                                                        "litot-tot-",
-                                                    ) &&
-                                                    !(
-                                                        keep &&
-                                                        (key ===
-                                                            "litot-tot-assets-77918" ||
-                                                            key ===
-                                                                "litot-tot-pref" ||
-                                                            key ===
-                                                                "litot-tot-shell-77918")
-                                                    )
-                                                );
-                                            })
-                                            .map(function (key) {
-                                                return caches.delete(key);
-                                            }),
-                                    );
-                                })
-                                .catch(function () {}),
-                        );
-                    }
-                    jobs.push(
-                        fetch("/ToT/?__litot_probe=" + now, {
-                            cache: "no-store",
-                        }).catch(function () {}),
-                    );
+                /* v77.214 启动超时多半是网慢，不是文件坏了：同样留着已下好的文件，不然重新载入又得从头下 */
+                var keep = reason === 'sw-update' || reason === 'boot-timeout';
+                /* v77.978 按 hash 命名的文件，SW 存的时候已经核对过类型（sw.js typeOk），文件名就是内容 —— 只有文件本身可能坏了（资源出错、样式没生效）才清；
+                   「页面的一部分没载入」清掉它只会让重新载入从头下十几 MB，网差时更进不去 */
+                var keepAssets = keep || reason === 'module-rejection' || reason === 'manual';
+                return Promise.all(keys.filter(function(key){
+                  if (key === 'litot-pref') return false;
+                  if (key === 'litot-assets') return !keepAssets;
+                  return !(keep && key === 'litot-shell');
+                }).map(function(key){ return caches.delete(key); }));
+              }).catch(function(){})
+            );
+          }
+          jobs.push(fetch('/?__litot_probe=' + now, { cache: 'no-store' }).catch(function(){}));
 
-                    var work = Promise.all(jobs);
-                    var minimum = new Promise(function (resolve) {
-                        window.setTimeout(resolve, 760);
-                    });
-                    Promise.all([work, minimum]).then(function () {
-                        clearTimeout(stageTimer);
-                        updateView("finishing", reason);
-                        window.setTimeout(function () {
-                            /* v77.168 申请网页「前往注册」带来的 ?invite= 不能在恢复时丢掉 */
-                            var inv = /[?&]invite=([^&#]*)/.exec(
-                                location.search,
-                            );
-                            location.replace(
-                                "/ToT/?__litot_updated=" +
-                                    now +
-                                    (inv ? "&invite=" + inv[1] : ""),
-                            );
-                        }, 360);
-                    });
-                }
+          var work = Promise.all(jobs);
+          var minimum = new Promise(function(resolve){ window.setTimeout(resolve, 760); });
+          Promise.all([work, minimum]).then(function(){
+            clearTimeout(stageTimer);
+            updateView('finishing', reason);
+            window.setTimeout(function(){
+              /* v77.168 申请网页「前往注册」带来的 ?invite= 不能在恢复时丢掉 */
+              var inv = /[?&]invite=([^&#]*)/.exec(location.search);
+              location.replace('/?__litot_updated=' + now + (inv ? '&invite=' + inv[1] : ''));
+            }, 360);
+          });
+        }
 
-                window.__litotRecover = recover;
-                window.__litotBooted = function () {
-                    booted = true;
-                    window.__litotUp =
-                        window.__litotUp ||
-                        Date.now(); /* v77.911 页面没反应的识别（下面那段）和安卓外壳的看门狗都看它 */
-                    /* v77.446 打字过场：App 已接管，把「已就绪」打完再撤 */
-                    if (window.__ltIntro) window.__ltIntro.done();
-                    running = false;
-                    clearTimeout(stageTimer);
-                    /* 只解除"正在恢复"，**不清那笔恢复账** —— 见 recover() 里那段注释。
+        function ownAsset(src){
+          if (!/\/(assets|src)\/[^?#]*\.(js|mjs|css)(\?|#|$)/.test(src)) return false;
+          try { return new URL(src, location.href).origin === location.origin; } catch (_) { return false; }
+        }
+
+        window.__litotRecover = recover;
+        window.__litotBooted = function(){
+          booted = true;
+          window.__litotUp = window.__litotUp || Date.now();   /* v77.911 页面没反应的识别（下面那段）和安卓外壳的看门狗都看它 */
+          /* v77.446 打字过场：App 已接管，把「已就绪」打完再撤 */
+          if (window.__ltIntro) window.__ltIntro.done();
+          running = false;
+          clearTimeout(stageTimer);
+          /* 只解除"正在恢复"，**不清那笔恢复账** —— 见 recover() 里那段注释。
              启动成功不等于没事：崩在启动之后的那一类，正是靠这笔账才刹得住。 */
-                };
+        };
 
-                window.addEventListener(
-                    "error",
-                    function (event) {
-                        var target = event.target;
-                        var src = (target && (target.src || target.href)) || "";
-                        if (/\/(assets|src)\/.*\.(js|mjs|css)(\?|$)/.test(src))
-                            recover("asset-error");
-                    },
-                    true,
-                );
+        window.addEventListener('error', function(event){
+          var target = event.target;
+          var src = target && (target.src || target.href) || '';
+          /* v77.978 只认本站的页面文件：别的网站的脚本 / 样式（地址里碰巧带 /assets/ 或 /src/）载不下来不是我们更新坏了 */
+          if (!ownAsset(src)) return;
+          recover('asset-error', false, src.split('/').pop());
+        }, true);
 
-                window.addEventListener("unhandledrejection", function (event) {
-                    var message = String(
-                        (event.reason &&
-                            (event.reason.message || event.reason)) ||
-                            "",
-                    );
-                    /* v77.914 加上 Safari 的说法（旧 hash 的文件不在了，服务器回网页：'text/html' is not a valid JavaScript MIME type） */
-                    if (
-                        /dynamically imported module|module script|failed to fetch|loading chunk|not a valid JavaScript MIME type|Importing a module script failed/i.test(
-                            message,
-                        )
-                    )
-                        recover("module-rejection");
-                });
+        window.addEventListener('unhandledrejection', function(event){
+          var message = String(event.reason && (event.reason.message || event.reason) || '');
+          /* v77.914 加上 Safari 的说法（旧 hash 的文件不在了，服务器回网页：'text/html' is not a valid JavaScript MIME type）
+             v77.978 去掉单独的 "failed to fetch"：那是 Chrome / 安卓里**任何**网络请求失败的说法（接口、图片、语音），
+             以前一次没接住的请求失败就整页重载、清缓存。页面文件下载失败 Chrome 说的是 "Failed to fetch dynamically imported module"，前一个词已经认得 */
+          if (/dynamically imported module|module script|loading chunk|not a valid JavaScript MIME type|Importing a module script failed/i.test(message)) recover('module-rejection', false, message.slice(0, 120));
+        });
 
-                if ("serviceWorker" in navigator) {
-                    navigator.serviceWorker.addEventListener(
-                        "message",
-                        function (event) {
-                            var data = event.data || {};
-                            var type = data.type;
-                            if (type === "asset-load-failed") {
-                                recover(type);
-                                return;
-                            }
-                            if (
-                                type === "sw-update-ready" ||
-                                type === "sw-refresh"
-                            ) {
-                                var version = String(data.version || "unknown");
-                                /* 同一个版本只受控刷新一次，**跨会话**也算 ——
+        if ('serviceWorker' in navigator) {
+          navigator.serviceWorker.addEventListener('message', function(event){
+            var data = event.data || {};
+            var type = data.type;
+            if (type === 'asset-load-failed') {
+              recover(type, false, String(data.url || '').split('/').pop());
+              return;
+            }
+            if (type === 'sw-update-ready' || type === 'sw-refresh') {
+              var version = String(data.version || 'unknown');
+              /* 同一个版本只受控刷新一次，**跨会话**也算 ——
                  这就是"闪退闪进"被掐断的地方。 */
-                                if (readKV(HANDLED_SW_KEY) === version) return;
-                                writeKV(HANDLED_SW_KEY, version);
-                                /* v76.812 页面本来就是这一版（刚下载的新 HTML），新 SW 生效不用再整页重载一遍 ——
+              if (readKV(HANDLED_SW_KEY) === version) return;
+              writeKV(HANDLED_SW_KEY, version);
+              /* v76.812 页面本来就是这一版（刚下载的新 HTML），新 SW 生效不用再整页重载一遍 ——
                  以前每次发版后第一次打开都要载入两遍，这是「进入超级慢」的一半。
                  只有页面比 SW 旧（手机拿着旧 HTML）才需要刷新。 */
-                                if (version === PAGE_SW_VERSION) return;
-                                recover("sw-update");
-                            }
-                        },
-                    );
-                    /* v76.348 这里以前跟着一句 reg.update()。浏览器在每次导航时本来就会
+              if (version === PAGE_SW_VERSION) return;
+              recover('sw-update');
+            }
+          });
+          /* v76.348 这里以前跟着一句 reg.update()。浏览器在每次导航时本来就会
              检查 SW 有没有更新，显式再查一次不会更快，只会多一次
              "被判成新版本"的机会 —— 而每一次判成新版本就是一次整页重载。
              真要强制查，走 recover() 那条路（那是用户按了重载，或者确实出事了）。 */
-                    navigator.serviceWorker
-                        .register("/ToT/sw.js?v=77.918", {
-                            scope: "/ToT/",
-                            updateViaCache: "none",
-                        })
-                        .catch(function () {});
-                }
+          navigator.serviceWorker.register('/sw.js?v=78.063', {
+            scope: '/',
+            updateViaCache: 'none'
+          }).catch(function(){});
+        }
 
-                /* v77.214 用户：网差时（尤其安卓）打不开。以前 10 秒没启动就清掉全部缓存重新载入 ——
+        /* v77.214 用户：网差时（尤其安卓）打不开。以前 10 秒没启动就清掉全部缓存重新载入 ——
            网慢时主脚本还没下完，这一刀把下到一半的和已经存好的都扔了，重新载入又从头下，下两轮就停在「更新没有完成」。
            现在 10 秒时先看页面要的脚本和样式是否都已下完：还在下就继续等（每 5 秒看一次，最多等到 60 秒）；
            都下完了还没启动，才是真的卡住，走恢复。 */
-                function stillLoading() {
-                    if (!window.performance || !performance.getEntriesByName)
-                        return false;
-                    var els = document.querySelectorAll(
-                        'script[type="module"][src], link[rel="modulepreload"][href], link[rel="stylesheet"][href], link[rel="preload"][as="style"][href]',
-                    ); /* v77.331 样式表改成预加载后也算 */
-                    for (var i = 0; i < els.length; i++) {
-                        var u = els[i].src || els[i].href || "";
-                        if (u.indexOf("/ToT/assets/") < 0) continue;
-                        if (!performance.getEntriesByName(u).length)
-                            return true;
-                    }
-                    return false;
-                }
-                var bootStart = Date.now();
-                function bootCheck() {
-                    var root = document.getElementById("root");
-                    /* 启动画面是静态写在 #root 里的，所以「没启动」= 还是空的，或者还是启动画面 */
-                    if (
-                        booted ||
-                        !root ||
-                        !(
-                            root.childNodes.length === 0 ||
-                            document.getElementById("litot-boot")
-                        )
-                    )
-                        return;
-                    if (stillLoading() && Date.now() - bootStart < 60000) {
-                        window.setTimeout(bootCheck, 5000);
-                        return;
-                    }
-                    recover("boot-timeout");
-                }
-                window.setTimeout(bootCheck, 10000);
-            })();
-        </script>
-        <script>
-            /* v77.911 · 页面没反应时的识别 + 弹窗（群主：用户反馈 ① 安卓 App 开屏后一直纯白；② 部分美化套用后不适配，连返回键都点不动）。
+        function stillLoading(){
+          if (!window.performance || !performance.getEntriesByName) return false;
+          var els = document.querySelectorAll('script[type="module"][src], link[rel="modulepreload"][href], link[rel="stylesheet"][href], link[rel="preload"][as="style"][href]');   /* v77.331 样式表改成预加载后也算 */
+          for (var i = 0; i < els.length; i++) {
+            var u = els[i].src || els[i].href || '';
+            if (u.indexOf('/assets/') < 0) continue;
+            if (!performance.getEntriesByName(u).length) return true;
+          }
+          return false;
+        }
+        var bootStart = Date.now();
+        function bootCheck(){
+          var root = document.getElementById('root');
+          /* 启动画面是静态写在 #root 里的，所以「没启动」= 还是空的，或者还是启动画面 */
+          if (booted || !root || !(root.childNodes.length === 0 || document.getElementById('litot-boot'))) return;
+          if (stillLoading() && Date.now() - bootStart < 60000) { window.setTimeout(bootCheck, 5000); return; }
+          recover('boot-timeout');
+        }
+        window.setTimeout(bootCheck, 10000);
+      })();
+    </script>
+    <script>
+      /* v77.911 · 页面没反应时的识别 + 弹窗（群主：用户反馈 ① 安卓 App 开屏后一直纯白；② 部分美化套用后不适配，连返回键都点不动）。
          AGENTS 14：不靠用户核查，App 自己认出「这次不对」并弹窗明说出了什么问题、能怎么办。两个识别：
            · 连续点了好几下，页面一点变化都没有（同一小块地方、每下之后 DOM 都没动）→ 多半是被美化盖住了，或页面卡死；
            · App 启动完 5 秒后整页一个字、一张图都看不到（自定义样式把整页藏了，或渲染出了问题）。
          弹窗写明：点了几次没反应 / 页面是空的、正在用几处自定义样式、App 有没有启动完、最近一次出错是哪一句。
          按钮：「暂停自定义样式」= 安全模式（lib/safeMode.js 同一个开关，不删任何数据，底部提示条随时退出）；「重新载入」；「取消」。
          写在 index.html、零依赖、ES5：主脚本没跑起来时也得能弹。弹窗画在 Shadow DOM 里，页面上任何自定义 CSS 都碰不到它。 */
-            (function () {
-                if (window.__ltRescue) return;
-                var startAt = Date.now();
-                var shownAt = 0,
-                    quietUntil = 0,
-                    open = false;
-                var lastErr = "";
-                window.addEventListener("error", function (e) {
-                    if (e && e.message)
-                        lastErr = String(e.message).slice(0, 160);
-                });
-                function upAt() {
-                    return window.__litotUp || 0;
-                }
-                function customStyles() {
-                    try {
-                        return document.querySelectorAll(
-                            "style[data-lt-css],style[data-app-css],style[data-of-sb],style[data-ofl-css]",
-                        ).length;
-                    } catch (_) {
-                        return 0;
-                    }
-                }
-                function safeOn() {
-                    if (/[?&]safe=1\b/.test(location.search)) return true;
-                    try {
-                        return localStorage.getItem("litot_safe_mode") === "1";
-                    } catch (_) {
-                        return false;
-                    }
-                }
-                function crashText() {
-                    try {
-                        var c = JSON.parse(
-                            localStorage.getItem("litot_last_crash") || "null",
-                        );
-                        if (c && c.at && Date.now() - c.at < 30 * 60000)
-                            return (
-                                (c.where ? c.where + "：" : "") +
-                                String(c.message || "").slice(0, 160)
-                            );
-                    } catch (_) {}
-                    return lastErr;
-                }
-                function esc(s) {
-                    return String(s).replace(/[&<>"]/g, function (ch) {
-                        return {
-                            "&": "&amp;",
-                            "<": "&lt;",
-                            ">": "&gt;",
-                            '"': "&quot;",
-                        }[ch];
-                    });
-                }
-                var host = null;
-                function close(quiet) {
-                    open = false;
-                    quietUntil = Date.now() + (quiet || 120000);
-                    if (host && host.parentNode)
-                        host.parentNode.removeChild(host);
-                    host = null;
-                }
-                function show(kind, taps) {
-                    if (open || Date.now() < quietUntil) return;
-                    open = true;
-                    shownAt = Date.now();
-                    var n = customStyles(),
-                        up = upAt(),
-                        err = crashText();
-                    var lines = [];
-                    lines.push(
-                        kind === "blank"
-                            ? "App 已经启动，但页面上什么都没有显示出来。"
-                            : kind === "back"
-                              ? "刚才连续按了 " +
-                                taps +
-                                " 次返回键，页面没有任何变化。"
-                              : "刚才连续点了 " +
-                                taps +
-                                " 下，页面没有任何变化。",
-                    );
-                    lines.push(
-                        up
-                            ? "App 已启动完成。"
-                            : "App 还没有启动完成（已等待 " +
-                                  Math.round((Date.now() - startAt) / 1000) +
-                                  " 秒）。",
-                    );
-                    lines.push(
-                        safeOn()
-                            ? "当前已在安全模式，自定义样式都已暂停。"
-                            : n
-                              ? "当前页面正在使用 " +
-                                n +
-                                " 处自定义样式（美化），可能是它盖住或藏起了页面。"
-                              : "当前页面没有使用自定义样式。",
-                    );
-                    if (err) lines.push("最近一次出错：" + err);
-                    var canSafe =
-                        !safeOn() && (n > 0 || kind === "blank" || !up);
-                    host = document.createElement("litot-rescue");
-                    host.setAttribute(
-                        "style",
-                        "all:initial;position:fixed;inset:0;z-index:2147483647;display:block",
-                    );
-                    var root = host.attachShadow
-                        ? host.attachShadow({ mode: "open" })
-                        : host;
-                    root.innerHTML =
-                        "<style>" +
-                        ':host,.bg{all:initial}.bg{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:24px;box-sizing:border-box;background:rgba(0,0,0,.32);font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Noto Sans SC",sans-serif;-webkit-font-smoothing:antialiased}' +
-                        ".card{width:100%;max-width:320px;box-sizing:border-box;padding:22px 20px 16px;border-radius:22px;background:#fff;color:#131315;box-shadow:0 0 0 .5px rgba(0,0,0,.06),0 0 28px rgba(0,0,0,.14)}" +
-                        "h1{margin:0 0 12px;font-size:17px;font-weight:650;line-height:1.35}" +
-                        "p{margin:0 0 8px;font-size:14px;line-height:1.6;color:#3a3a3c;word-break:break-all}" +
-                        'button{display:block;width:100%;margin:10px 0 0;border:0;border-radius:999px;padding:12px 0;font:600 15px/1.2 -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;background:#131315;color:#fff;cursor:pointer}' +
-                        "button.s{background:#f2f2f2;color:#131315}button.t{background:transparent;color:#5a5a58;margin-top:4px}" +
-                        "</style>" +
-                        '<div class="bg"><div class="card" role="alertdialog" aria-modal="true">' +
-                        "<h1>" +
-                        (kind === "blank"
-                            ? "页面没有显示出来"
-                            : "页面好像没有反应") +
-                        "</h1>" +
-                        lines
-                            .map(function (l) {
-                                return "<p>" + esc(l) + "</p>";
-                            })
-                            .join("") +
-                        (canSafe
-                            ? '<button data-a="safe">暂停自定义样式，恢复默认外观</button>'
-                            : "") +
-                        '<button data-a="reload" class="' +
-                        (canSafe ? "s" : "") +
-                        '">重新载入</button>' +
-                        '<button data-a="cancel" class="t">取消</button>' +
-                        "</div></div>";
-                    root.addEventListener("click", function (e) {
-                        var t = e.target,
-                            a = t && t.getAttribute && t.getAttribute("data-a");
-                        e.stopPropagation();
-                        if (a === "safe") {
-                            try {
-                                localStorage.setItem("litot_safe_mode", "1");
-                            } catch (_) {}
-                            location.replace(location.pathname + "?safe=1");
-                        } else if (a === "reload") {
-                            location.reload();
-                        } else if (a === "cancel") {
-                            close();
-                        }
-                    });
-                    (document.body || document.documentElement).appendChild(
-                        host,
-                    );
-                }
+      (function(){
+        if (window.__ltRescue) return;
+        var startAt = Date.now();
+        var shownAt = 0, open = false;
+        var lastErr = '';
+        window.addEventListener('error', function(e){ if (e && e.message) lastErr = String(e.message).slice(0, 160); });
+        function upAt(){ return window.__litotUp || 0; }
+        function customStyles(){
+          try { return document.querySelectorAll('style[data-lt-css],style[data-app-css],style[data-of-sb],style[data-ofl-css]').length; } catch (_) { return 0; }
+        }
+        function safeOn(){ if (/[?&]safe=1\b/.test(location.search)) return true; try { return localStorage.getItem('litot_safe_mode') === '1'; } catch (_) { return false; } }
+        function crashText(){
+          try {
+            var c = JSON.parse(localStorage.getItem('litot_last_crash') || 'null');
+            if (c && c.at && Date.now() - c.at < 30 * 60000) return (c.where ? c.where + '：' : '') + String(c.message || '').slice(0, 160);
+          } catch (_) {}
+          return lastErr;
+        }
+        function esc(s){ return String(s).replace(/[&<>"]/g, function(ch){ return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]; }); }
+        var host = null;
+        /* v77.936 群主：点「取消」后不用静默一段时间，再连点没反应照样弹 */
+        function close(){
+          open = false;
+          if (host && host.parentNode) host.parentNode.removeChild(host);
+          host = null;
+        }
+        /* v77.978 通用的说明弹窗（更新协调器用：App 已经在用时，不自动整页重载，问她）。和下面 show() 同一张卡 */
+        function card(title, lines, buttons, onClick){
+          host = document.createElement('litot-rescue');
+          host.setAttribute('style', 'all:initial;position:fixed;inset:0;z-index:2147483647;display:block');
+          var root = host.attachShadow ? host.attachShadow({ mode: 'open' }) : host;
+          root.innerHTML =
+            '<style>' +
+            ':host,.bg{all:initial}.bg{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:24px;box-sizing:border-box;background:rgba(0,0,0,.32);font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Noto Sans SC",sans-serif;-webkit-font-smoothing:antialiased}' +
+            '.card{width:100%;max-width:320px;box-sizing:border-box;padding:22px 20px 16px;border-radius:22px;background:#fff;color:#131315;box-shadow:0 0 0 .5px rgba(0,0,0,.06),0 0 28px rgba(0,0,0,.14)}' +
+            'h1{margin:0 0 12px;font-size:17px;font-weight:650;line-height:1.35}' +
+            'p{margin:0 0 8px;font-size:14px;line-height:1.6;color:#3a3a3c;word-break:break-all}' +
+            'button{display:block;width:100%;margin:10px 0 0;border:0;border-radius:999px;padding:12px 0;font:600 15px/1.2 -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;background:#131315;color:#fff;cursor:pointer}' +
+            'button.s{background:#f2f2f2;color:#131315}button.t{background:transparent;color:#5a5a58;margin-top:4px}' +
+            '</style>' +
+            '<div class="bg"><div class="card" role="alertdialog" aria-modal="true">' +
+            '<h1>' + esc(title) + '</h1>' +
+            lines.map(function(l){ return '<p>' + esc(l) + '</p>'; }).join('') +
+            buttons.map(function(b){ return '<button data-a="' + b[0] + '"' + (b[2] ? ' class="' + b[2] + '"' : '') + '>' + esc(b[1]) + '</button>'; }).join('') +
+            '</div></div>';
+          root.addEventListener('click', function(e){
+            var t = e.target, a = t && t.getAttribute && t.getAttribute('data-a');
+            e.stopPropagation();
+            if (a) onClick(a);
+          });
+          (document.body || document.documentElement).appendChild(host);
+        }
+        function notice(o){
+          if (open) close();
+          open = true; shownAt = Date.now();
+          card(o.title, o.lines || [], [['ok', o.primary || '好'], ['cancel', o.secondary || '取消', 't']], function(a){
+            close();
+            if (a === 'ok') { if (o.onPrimary) o.onPrimary(); }
+            else if (o.onCancel) o.onCancel();
+          });
+        }
+        function show(kind, taps){
+          if (open) return;
+          open = true; shownAt = Date.now();
+          var n = customStyles(), up = upAt(), err = crashText();
+          var lines = [];
+          lines.push(kind === 'blank' ? 'App 已经启动，但页面上什么都没有显示出来。' : kind === 'back' ? '刚才连续按了 ' + taps + ' 次返回键，页面没有任何变化。' : '刚才连续点了 ' + taps + ' 下，页面没有任何变化。');
+          lines.push(up ? 'App 已启动完成。' : 'App 还没有启动完成（已等待 ' + Math.round((Date.now() - startAt) / 1000) + ' 秒）。');
+          lines.push(safeOn() ? '当前已在安全模式，自定义样式都已暂停。' : n ? '当前页面正在使用 ' + n + ' 处自定义样式（美化），可能是它盖住或藏起了页面。' : '当前页面没有使用自定义样式。');
+          if (err) lines.push('最近一次出错：' + err);
+          var canSafe = !safeOn() && (n > 0 || kind === 'blank' || !up);
+          var btns = [];
+          if (canSafe) btns.push(['safe', '暂停自定义样式，恢复默认外观']);
+          btns.push(['reload', '重新载入', canSafe ? 's' : '']);
+          btns.push(['cancel', '取消', 't']);
+          card(kind === 'blank' ? '页面没有显示出来' : '页面好像没有反应', lines, btns, function(a){
+            if (a === 'safe') {
+              try { localStorage.setItem('litot_safe_mode', '1'); } catch (_) {}
+              location.replace(location.pathname + '?safe=1');
+            } else if (a === 'reload') { location.reload(); }
+            else if (a === 'cancel') { close(); }
+          });
+        }
 
-                /* ① 连点没反应：轻点（按下到抬起不超过 350ms、挪动不超过 12px），落在第一下周围 70px 内，
-           每下之后 500ms 里页面结构（增删节点 / 改文字）一点没动，才算「没反应」。连着 7 下、前后不超过 5 秒就弹。
-           动画只改 style，不算变化；有反应的一下（打开了页面、弹了菜单）就清零。 */
-                var mutedAt = 0;
-                try {
-                    new MutationObserver(function () {
-                        mutedAt = Date.now();
-                    }).observe(document.documentElement, {
-                        childList: true,
-                        subtree: true,
-                        characterData: true,
-                    });
-                } catch (_) {}
-                var downAt = 0,
-                    dx = 0,
-                    dy = 0,
-                    seq = [];
-                document.addEventListener(
-                    "pointerdown",
-                    function (e) {
-                        downAt = Date.now();
-                        dx = e.clientX;
-                        dy = e.clientY;
-                    },
-                    true,
-                );
-                document.addEventListener(
-                    "pointerup",
-                    function (e) {
-                        if (open || !downAt) return;
-                        var now = Date.now();
-                        if (
-                            now - downAt > 350 ||
-                            Math.abs(e.clientX - dx) > 12 ||
-                            Math.abs(e.clientY - dy) > 12
-                        ) {
-                            downAt = 0;
-                            return;
-                        }
-                        var at = downAt;
-                        downAt = 0;
-                        var x = e.clientX,
-                            y = e.clientY;
-                        if (
-                            seq.length &&
-                            (now - seq[0].t > 5000 ||
-                                Math.abs(x - seq[0].x) > 70 ||
-                                Math.abs(y - seq[0].y) > 70)
-                        )
-                            seq = [];
-                        seq.push({ t: at, x: x, y: y });
-                        var mine = seq;
-                        setTimeout(function () {
-                            if (mine !== seq) return;
-                            var tap = mine[mine.length - 1];
-                            if (mutedAt >= tap.t) {
-                                seq = [];
-                                return;
-                            } // 按下之后页面动了：有反应
-                            if (mine.length >= 7) {
-                                /* 还在启动的前 15 秒里点，多半只是等不及，不弹 */
-                                if (!upAt() && Date.now() - startAt < 15000)
-                                    return;
-                                var n = mine.length;
-                                seq = [];
-                                show("taps", n);
-                            }
-                        }, 500);
-                    },
-                    true,
-                );
+        /* ① 连点没反应（v77.935 群主：触发不敏感）：
+           以前只要整页任何地方动了一下（状态栏时钟、正在输入的小点、倒计时、后台刷新……）就算「有反应」，
+           而且要 7 下都在 5 秒内、70px 内；App 里后台一直有东西在动，几乎永远凑不齐。现在：
+           · 只认「点之前 3 秒里本来就没在动」的地方发生的变化 —— 一直在跳的时钟、动画小点不算对这一下的反应；
+           · 5 下就弹；相邻两下间隔不超过 1.8 秒（不再卡总时长）；落在第一下周围 90px 内；
+           · 轻点放宽到按下抬起 500ms、挪动 16px 内；
+           · 只换了 class / 开关状态（点开关、选中一项）也算有反应，不误弹。 */
+        /* 「后台在动」只记不在点按那一刻发生的变化：抬起后 150ms 内的变化是这一下点出来的（点开关、切选中），
+           不能因为上一下点过它，就把它当成后台在跳的东西。 */
+        var BG = 3000, bgAt = typeof WeakMap === 'function' ? new WeakMap() : null, fresh = 0, upTs = 0;
+        function elOf(n){ return n && n.nodeType === 1 ? n : n && n.parentElement; }
+        try {
+          new MutationObserver(function(ms){
+            var now = Date.now(), byTap = now - upTs < 150;
+            for (var i = 0; i < ms.length; i++) {
+              var el = elOf(ms[i].target);
+              if (!el || (host && (el === host || host.contains(el)))) continue;
+              if (!bgAt || now - (bgAt.get(el) || 0) > BG) fresh = now;   // 这块地方原本是静的，现在动了
+              if (bgAt && !byTap) bgAt.set(el, now);
+            }
+          }).observe(document.documentElement, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['class', 'open', 'hidden', 'checked', 'value', 'aria-checked', 'aria-pressed', 'aria-expanded', 'aria-selected', 'data-state'] });
+        } catch (_) {}
+        var downAt = 0, dx = 0, dy = 0, seq = [];
+        document.addEventListener('pointerdown', function(e){ downAt = Date.now(); dx = e.clientX; dy = e.clientY; }, true);
+        document.addEventListener('pointerup', function(e){
+          upTs = Date.now();
+          if (open || !downAt) return;
+          var now = upTs;
+          if (now - downAt > 500 || Math.abs(e.clientX - dx) > 16 || Math.abs(e.clientY - dy) > 16) { downAt = 0; return; }
+          var at = downAt; downAt = 0;
+          var x = e.clientX, y = e.clientY;
+          var last = seq[seq.length - 1];
+          if (seq.length && (at - last.t > 1800 || Math.abs(x - seq[0].x) > 90 || Math.abs(y - seq[0].y) > 90)) seq = [];
+          seq.push({ t: at, x: x, y: y });
+          var mine = seq;
+          setTimeout(function(){
+            if (mine !== seq) return;
+            var tap = mine[mine.length - 1];
+            if (fresh >= tap.t) { seq = []; return; }   // 按下之后，原本静着的地方动了：有反应
+            if (mine.length >= 5) {
+              /* 还在启动的前 15 秒里点，多半只是等不及，不弹 */
+              if (!upAt() && Date.now() - startAt < 15000) return;
+              var n = mine.length; seq = [];
+              show('taps', n);
+            }
+          }, 600);
+        }, true);
 
-                /* ③ 返回键（lib/backNav.js 每按一次调 noteBack）：连按 3 次、前后不超过 4 秒，每次之后页面都没动 */
-                var backSeq = [];
-                function noteBack() {
-                    if (open) return;
-                    var at = Date.now();
-                    if (backSeq.length && at - backSeq[0] > 4000) backSeq = [];
-                    backSeq.push(at);
-                    var mine = backSeq;
-                    setTimeout(function () {
-                        if (mine !== backSeq) return;
-                        if (mutedAt >= at) {
-                            backSeq = [];
-                            return;
-                        }
-                        if (mine.length >= 3) {
-                            var n = mine.length;
-                            backSeq = [];
-                            show("back", n);
-                        }
-                    }, 500);
-                }
-                window.__ltRescue = { show: show, noteBack: noteBack };
+        /* ③ 返回键（lib/backNav.js 每按一次调 noteBack）：连按 3 次、前后不超过 4 秒，每次之后页面都没动 */
+        var backSeq = [];
+        function noteBack(){
+          if (open) return;
+          var at = Date.now();
+          if (backSeq.length && at - backSeq[0] > 4000) backSeq = [];
+          backSeq.push(at);
+          var mine = backSeq;
+          setTimeout(function(){
+            if (mine !== backSeq) return;
+            if (fresh >= at) { backSeq = []; return; }
+            if (mine.length >= 3) { var n = mine.length; backSeq = []; show('back', n); }
+          }, 500);
+        }
+        window.__ltRescue = { show: show, noteBack: noteBack, notice: notice };
 
-                /* ② 启动完 5 秒后整页看不到任何字和图 */
-                function blankCheck() {
-                    if (!upAt()) {
-                        if (Date.now() - startAt < 120000)
-                            setTimeout(blankCheck, 3000);
-                        return;
-                    }
-                    if (Date.now() - upAt() < 5000) {
-                        setTimeout(blankCheck, 1000);
-                        return;
-                    }
-                    var root = document.getElementById("root");
-                    if (!root) return;
-                    var text = "";
-                    try {
-                        text = String(root.innerText || "").replace(/\s+/g, "");
-                    } catch (_) {
-                        text = "x";
-                    }
-                    if (text) return;
-                    var media = root.querySelectorAll(
-                        "img,svg,canvas,video,iframe",
-                    );
-                    for (var i = 0; i < media.length; i++) {
-                        var r = media[i].getBoundingClientRect();
-                        if (
-                            r.width > 8 &&
-                            r.height > 8 &&
-                            r.bottom > 0 &&
-                            r.right > 0
-                        )
-                            return;
-                    }
-                    show("blank", 0);
-                }
-                setTimeout(blankCheck, 3000);
-            })();
-        </script>
-    </body>
+        /* ② 启动完 5 秒后整页看不到任何字和图 */
+        function blankCheck(){
+          if (!upAt()) { if (Date.now() - startAt < 120000) setTimeout(blankCheck, 3000); return; }
+          if (Date.now() - upAt() < 5000) { setTimeout(blankCheck, 1000); return; }
+          var root = document.getElementById('root');
+          if (!root) return;
+          var text = '';
+          try { text = String(root.innerText || '').replace(/\s+/g, ''); } catch (_) { text = 'x'; }
+          if (text) return;
+          var media = root.querySelectorAll('img,svg,canvas,video,iframe');
+          for (var i = 0; i < media.length; i++) {
+            var r = media[i].getBoundingClientRect();
+            if (r.width > 8 && r.height > 8 && r.bottom > 0 && r.right > 0) return;
+          }
+          show('blank', 0);
+        }
+        setTimeout(blankCheck, 3000);
+      })();
+    </script>
+    <script>
+      /* v77.994 · 外壳版本匹配 + 进不去时判断原因 + 安卓 / iOS 更新指引（群主 2026-12-09：
+         「进不去到底是什么情况？网卡还是更新了不适配？如果是 apk 和 ipa 更新不适配，对应的 UI 指引做好了没？」
+         「说明要官方、简洁、看得懂；具体真实报错做成点开可看，你们能从报错里看出到底是什么问题再来修」）
+         apk / ipa 的下载入口在 App 设置里 —— 进不去就更新不了，所以判断、弹窗、指引都写在这里（零依赖、ES5），App 主体没起来也能用。
+         · 外壳版本：新外壳在 User-Agent 里带 LiToTShell/<版本>（打包时写进 capacitor.config.json 的 appendUserAgent）；
+           老安卓外壳用 App.getInfo 读；老 iOS 外壳读不到版本号。
+         · MIN_BUILD：这一版网页要求的最低外壳构建号（1.0.<N> 的 N）。2026-12-09 实测所有旧外壳都能打开新网页，所以是 0（不拦）；
+           只有网页确实用了旧外壳没有、而且离开它就用不了的原生功能时才提高（docs/agent/前端.md「外壳和网页的约定」）。
+         · 原因判断：安装包版本过低 / 未连接网络 / 无法连接服务器 / 版本已更新（手里是旧页面）/ 网络缓慢 / 页面载入失败。
+         · 详细信息：判断依据和原始报错（时间、页面与安装包版本、出错文件与服务器返回、网络检测耗时、最近几次恢复记录、UA），可复制发给我们。 */
+      (function(){
+        if (window.__ltShell) return;
+        var MIN_BUILD = { android: 0, ios: 0 };
+        var BASE = 'https://litot.top/app';   // 给她看、给她复制的下载地址
+        var PROBE = '/app';                    // 判断网络 / 读最新版本号：和页面同一个网站（测试版、本地也对）
+        var PAGE = (function(){ var m = /sw\.js\?v=([\d.]+)/.exec(document.documentElement.innerHTML.slice(0, 80000)); return m ? 'v' + m[1] : ''; })();
+        /* 主程序没起来时 Capacitor 的网页部分也没加载：直接认外壳注入的桥接（安卓 androidBridge、iOS webkit.messageHandlers.bridge） */
+        function platform(){
+          try { var C = window.Capacitor; if (C && C.isNativePlatform && C.isNativePlatform()) return C.getPlatform(); } catch (_) {}
+          try { if (window.androidBridge) return 'android'; if (window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.bridge) return 'ios'; } catch (_) {}
+          return 'web';
+        }
+        function buildOf(v){ var m = /^\d+\.\d+\.(\d+)/.exec(String(v || '')); return m ? Number(m[1]) : null; }
+        function timeout(p, ms){ return new Promise(function(res){ var done = false; setTimeout(function(){ if (!done) { done = true; res(null); } }, ms); p.then(function(v){ if (!done) { done = true; res(v); } }, function(){ if (!done) { done = true; res(null); } }); }); }
+        function getJson(url, ms){
+          var t0 = Date.now(), err = '';
+          return timeout(fetch(url + (url.indexOf('?') < 0 ? '?' : '&') + 't=' + Date.now(), { cache: 'no-store' }).then(function(r){ if (!r.ok) err = 'HTTP ' + r.status; return r.ok ? r.json() : null; }, function(e){ err = String(e && e.message || e); return null; }), ms)
+            .then(function(j){ return { json: j, ms: Date.now() - t0, err: j ? '' : (err || '超过 ' + (ms / 1000) + ' 秒没有回应') }; });
+        }
+        var infoP = null;
+        /* 外壳信息：{ platform, version, build, how } —— 网页版 platform 是 'web' */
+        function info(){
+          if (infoP) return infoP;
+          var p = platform();
+          var ua = /LiToTShell\/(\d+\.\d+\.\d+)/.exec(navigator.userAgent || '');
+          if (p === 'web') return (infoP = Promise.resolve({ platform: 'web' }));
+          if (ua) return (infoP = Promise.resolve({ platform: p, version: ua[1], build: buildOf(ua[1]), how: 'ua' }));
+          var C = window.Capacitor;
+          var viaApp = (C && C.nativePromise && (C.PluginHeaders || []).some(function(h){ return h && h.name === 'App'; }))
+            ? timeout(C.nativePromise('App', 'getInfo', {}), 2500) : Promise.resolve(null);
+          return (infoP = viaApp.then(function(r){
+            var v = r && (r.version || r.versionName);
+            return v ? { platform: p, version: String(v), build: buildOf(v), how: 'app' } : { platform: p, version: '', build: null, how: 'unknown' };
+          }));
+        }
+        function latest(p){ return getJson(PROBE + (p === 'ios' ? '/ipa.json' : '/apk.json'), 6000).then(function(r){ return r.json; }); }
+        function tooOld(i){ return !!(i && i.build != null && MIN_BUILD[i.platform] && i.build < MIN_BUILD[i.platform]); }
+        function standalone(){ try { return !!(window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true; } catch (_) { return false; } }
+        function shellText(sh){ return !sh || sh.platform === 'web' ? '网页 · ' + (standalone() ? '主屏幕' : '浏览器') : (sh.platform === 'ios' ? 'iOS' : '安卓') + ' 安装包 ' + (sh.version || '（读不到版本号，较早版本）') + (sh.how ? ' · ' + sh.how : ''); }
+
+        var COPY = {
+          'shell-old': ['APP PACKAGE', '安装包版本过低', '请更新安装包后使用。更新后本机数据保留。'],
+          offline: ['NETWORK', '设备未连接网络', '请连接 Wi-Fi 或移动数据后重新载入。本机数据不受影响。'],
+          'net-down': ['NETWORK', '无法连接服务器', '请切换网络，或开启、关闭 VPN 后重新载入。本机数据不受影响。'],
+          mismatch: ['VERSION', 'LiToT 已更新', '当前页面为旧版本，重新载入即可使用最新版本。本机数据不受影响。'],
+          'net-slow': ['NETWORK', '网络连接缓慢', '页面文件未能完整下载。请稍候，或切换网络后重新载入。本机数据不受影响。'],
+          ok: ['PAGE', '页面载入失败', '网络与版本均正常。请重新载入；仍无法使用时，可在安全模式下打开。本机数据不受影响。']
+        };
+
+        /* 进不去时判断原因 → { kind, label, title, desc, facts:[[项, 值]…], shell } */
+        function diagnose(failed, ctx){
+          ctx = ctx || {};
+          var facts = [];
+          var t0 = new Date();
+          facts.push(['时间', t0.getFullYear() + '-' + pad(t0.getMonth() + 1) + '-' + pad(t0.getDate()) + ' ' + pad(t0.getHours()) + ':' + pad(t0.getMinutes()) + ':' + pad(t0.getSeconds())]);
+          if (ctx.reason) facts.push(['触发', ctx.reason]);
+          if (ctx.detail) facts.push(['系统报错', ctx.detail]);
+          function done(kind, sh){
+            var c = COPY[kind];
+            facts.splice(1, 0, ['判断', kind]);
+            facts.push(['页面版本', PAGE || '未知'], ['运行环境', shellText(sh)]);
+            if (sh && sh.platform !== 'web') facts.push(['安装包要求', MIN_BUILD[sh.platform] ? '1.0.' + MIN_BUILD[sh.platform] + ' 或以上' : '无']);
+            facts.push(['网络状态', (navigator.onLine === false ? '系统报告离线' : '系统报告在线') + (navigator.connection && navigator.connection.effectiveType ? ' · ' + navigator.connection.effectiveType : '')]);
+            var log = recentLog();
+            if (log.length) facts.push(['最近记录', log.join('\n')]);
+            facts.push(['地址', location.href.slice(0, 200)], ['UA', navigator.userAgent]);
+            return { kind: kind, label: c[0], title: c[1], desc: kind === 'shell-old' && sh && sh.version ? '当前版本 ' + sh.version + '，需要 1.0.' + MIN_BUILD[sh.platform] + ' 或以上。更新后本机数据保留。' : c[2], facts: facts, shell: sh };
+          }
+          return info().then(function(sh){
+            if (tooOld(sh)) return done('shell-old', sh);
+            if (navigator.onLine === false) return done('offline', sh);
+            return getJson(PROBE + '/apk.json', 9000).then(function(net){
+              facts.push(['网络检测', net.json ? '取到 /app/apk.json，用时 ' + net.ms + ' ms' : '取 /app/apk.json 失败：' + net.err + '（' + net.ms + ' ms）']);
+              if (!net.json) return done('net-down', sh);
+              var probe = failed ? timeout(fetch('/assets/' + String(failed).replace(/^.*\//, ''), { cache: 'no-store' }).then(function(r){ return { ok: r.ok, status: r.status, type: String(r.headers.get('content-type') || '') }; }), 9000) : Promise.resolve(null);
+              return probe.then(function(a){
+                if (failed) facts.push(['出错文件', failed + ' → ' + (a ? 'HTTP ' + a.status + ' · ' + (a.type || '无类型') : '9 秒内没有回应')]);
+                if (a && ((a.ok && /text\/html/.test(a.type)) || a.status === 404)) return done('mismatch', sh);
+                if (net.ms > 3500 || (a === null && failed)) return done('net-slow', sh);
+                return done('ok', sh);
+              });
+            });
+          });
+        }
+        function pad(n){ return (n < 10 ? '0' : '') + n; }
+        function recentLog(){
+          try {
+            var a = JSON.parse(localStorage.getItem('__litot_recover_log') || '[]');
+            return (Array.isArray(a) ? a : []).slice(-5).map(function(x){ var d = new Date(x.at); return pad(d.getHours()) + ':' + pad(d.getMinutes()) + ' ' + x.reason + (x.detail ? ' ' + x.detail : '') + (x.acted ? ' [' + x.acted + ']' : ''); });
+          } catch (_) { return []; }
+        }
+        function detailsText(d){ return d.facts.map(function(f){ return f[0] + '：' + f[1]; }).join('\n'); }
+
+        function esc(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(ch){ return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]; }); }
+        function copyText(text, btn){
+          var label = btn ? btn.textContent : '';
+          var ok = function(){ if (btn) { btn.textContent = '已复制'; setTimeout(function(){ btn.textContent = label; }, 1600); } };
+          var fallback = function(){ try { var t = document.createElement('textarea'); t.value = text; t.setAttribute('readonly', ''); t.style.cssText = 'position:fixed;left:-9999px'; document.body.appendChild(t); t.select(); document.execCommand('copy'); document.body.removeChild(t); ok(); } catch (_) { if (btn) btn.textContent = '复制失败'; } };
+          try { if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(text).then(ok, fallback); return; } } catch (_) {}
+          fallback();
+        }
+
+        /* ---------- 共用样式（Shadow DOM 里，页面上任何自定义样式都碰不到） ---------- */
+        var CSS =
+          ':host{all:initial}*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}' +
+          '.f{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang SC","Noto Sans SC",sans-serif;-webkit-font-smoothing:antialiased;color:#131315}' +
+          '.lab{font:500 10px/1 "SF Mono",ui-monospace,Menlo,monospace;letter-spacing:.26em;color:#a3a39f}' +
+          '.ttl{margin:10px 0 0;font-size:18px;line-height:1.35;font-weight:650;letter-spacing:-.01em}' +
+          '.dsc{margin:8px 0 0;font-size:14px;line-height:1.65;color:#5a5a58}' +
+          '.more{display:flex;align-items:center;justify-content:space-between;width:100%;margin:18px 0 0;padding:12px 0 0;border:0;border-top:.5px solid rgba(0,0,0,.08);background:none;font-family:inherit;font-weight:500;font-size:13px;line-height:1.2;color:#6b6b68;cursor:pointer}' +
+          '.more i{width:7px;height:7px;border-right:1.5px solid #a3a39f;border-bottom:1.5px solid #a3a39f;transform:rotate(45deg) translateY(-2px);transition:transform .2s ease}' +
+          '.more[aria-expanded="true"] i{transform:rotate(225deg) translate(-2px,0)}' +
+          '.det{display:none;margin:10px 0 0}.det.on{display:block;animation:fd .2s ease both}' +
+          '.det pre{margin:0;max-height:168px;overflow:auto;-webkit-overflow-scrolling:touch;padding:12px;border-radius:12px;background:#f5f5f3;font:11px/1.6 "SF Mono",ui-monospace,Menlo,monospace;color:#3a3a3c;white-space:pre-wrap;word-break:break-all;-webkit-user-select:text;user-select:text}' +
+          '.cp{display:block;margin:8px 0 0 auto;padding:6px 12px;border:0;border-radius:999px;background:#f0f0ee;font-family:inherit;font-weight:600;font-size:12px;line-height:1.2;color:#131315;cursor:pointer}' +
+          '.pri{display:block;width:100%;margin:20px 0 0;padding:13px 0;border:0;border-radius:999px;background:#131315;color:#fff;font-family:inherit;font-weight:600;font-size:15px;line-height:1.2;cursor:pointer}' +
+          '.sec{display:block;width:100%;margin:6px 0 0;padding:11px 0;border:0;background:none;color:#6b6b68;font-family:inherit;font-weight:500;font-size:15px;line-height:1.2;cursor:pointer}' +
+          'button:active{transform:scale(.98)}' +
+          '@keyframes fd{from{opacity:0}to{opacity:1}}@keyframes up{from{opacity:0;transform:translateY(6px) scale(.98)}to{opacity:1;transform:none}}' +
+          '@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}';
+        function diagBody(d){
+          return '<div class="lab">' + esc(d.label) + '</div><h1 class="ttl">' + esc(d.title) + '</h1><p class="dsc">' + esc(d.desc) + '</p>' +
+            '<button class="more" data-a="more" aria-expanded="false">详细信息<i></i></button>' +
+            '<div class="det"><pre>' + esc(detailsText(d)) + '</pre><button class="cp" data-a="copy">复制</button></div>';
+        }
+        function wireDiag(root, d){
+          root.addEventListener('click', function(e){
+            var t = e.target && e.target.closest ? e.target.closest('[data-a]') : e.target;
+            var a = t && t.getAttribute && t.getAttribute('data-a');
+            if (a === 'more') { var det = root.querySelector('.det'); var on = !det.classList.contains('on'); det.classList.toggle('on', on); t.setAttribute('aria-expanded', on ? 'true' : 'false'); }
+            if (a === 'copy') copyText(detailsText(d), t);
+          });
+        }
+
+        /* 中央弹窗：原因 + 详细信息 + 两颗按钮 */
+        var host = null;
+        function closeHost(){ if (host && host.parentNode) host.parentNode.removeChild(host); host = null; }
+        function dialog(d, opts){
+          closeHost();
+          host = document.createElement('litot-rescue');
+          host.setAttribute('data-diag', d.kind);
+          host.setAttribute('style', 'all:initial;position:fixed;inset:0;z-index:2147483647;display:block');
+          var root = host.attachShadow ? host.attachShadow({ mode: 'open' }) : host;
+          root.innerHTML = '<style>' + CSS +
+            '.bg{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:24px;background:rgba(19,19,21,.28);animation:fd .2s ease both}' +
+            '.card{width:100%;max-width:320px;max-height:calc(100% - 24px);overflow:auto;padding:24px 20px 14px;border-radius:24px;background:#fff;box-shadow:0 0 0 .5px rgba(0,0,0,.05),0 0 32px rgba(0,0,0,.12);animation:up .24s cubic-bezier(.2,.8,.2,1) both}' +
+            '</style><div class="bg f"><div class="card" role="alertdialog" aria-modal="true">' + diagBody(d) +
+            '<button class="pri" data-a="ok">' + esc(opts.primary) + '</button><button class="sec" data-a="no">' + esc(opts.secondary || '稍后') + '</button></div></div>';
+          wireDiag(root, d);
+          root.addEventListener('click', function(e){
+            var t = e.target && e.target.closest ? e.target.closest('[data-a]') : e.target;
+            var a = t && t.getAttribute && t.getAttribute('data-a');
+            if (a === 'ok') { closeHost(); if (opts.onPrimary) opts.onPrimary(); }
+            if (a === 'no') { closeHost(); if (opts.onCancel) opts.onCancel(); }
+          });
+          (document.body || document.documentElement).appendChild(host);
+        }
+
+        /* 「更新没有完成」那一页里的原因卡（同一套样式，画在 #litot-diag 的 Shadow DOM 里） */
+        function inline(el, d){
+          var root = el.attachShadow ? (el.shadowRoot || el.attachShadow({ mode: 'open' })) : el;
+          root.innerHTML = '<style>' + CSS + ':host{display:block;margin:20px 0 4px}.card{padding:20px 20px 16px;border-radius:22px;background:#fff;box-shadow:0 0 0 .5px rgba(0,0,0,.05),0 0 24px rgba(0,0,0,.06);text-align:left;animation:up .24s ease both}.ttl{font-size:17px}</style>' +
+            '<div class="card f">' + diagBody(d) + '</div>';
+          wireDiag(root, d);
+        }
+
+        /* ---------- 更新指引（安卓 / iOS 各一套，整页） ---------- */
+        function guide(opts){
+          opts = opts || {};
+          closeHost();
+          return info().then(function(sh){
+            var p = opts.platform || (sh.platform === 'web' ? (/iPhone|iPad|iPod/i.test(navigator.userAgent) ? 'ios' : 'android') : sh.platform);
+            return latest(p).then(function(lat){
+              var ios = p === 'ios';
+              var cur = sh.platform === p ? (sh.version || '较早版本') : '—';
+              var newV = lat && lat.version ? lat.version : '—';
+              var apk = BASE + '/litot.apk', ipa = BASE + (lat && lat.version ? '/litot-' + lat.version + '.ipa' : '/litot.ipa'), src = BASE + '/source.json';
+              var steps = ios ? [
+                ['打开签名工具', '使用安装 LiToT 时的签名工具，如全能签、ESign、AltStore。'],
+                ['获取新版本', '在软件源中更新 LiToT，或复制 IPA 地址下载后签名。'],
+                ['覆盖安装', '使用原工具与原证书安装，本机数据保留。']
+              ] : [
+                ['下载安装包', '点击下方按钮下载，或复制地址在浏览器中打开。'],
+                ['允许安装', '首次安装时，请在系统提示中允许安装此来源的应用。'],
+                ['覆盖安装', '直接安装即可，本机数据保留。请勿先卸载，卸载会清除数据。']
+              ];
+              var urls = ios ? [['软件源', src], ['IPA', ipa]] : [['安装包', apk]];
+              host = document.createElement('litot-rescue');
+              host.setAttribute('data-guide', p);
+              host.setAttribute('style', 'all:initial;position:fixed;inset:0;z-index:2147483647;display:block');
+              var root = host.attachShadow ? host.attachShadow({ mode: 'open' }) : host;
+              root.innerHTML = '<style>' + CSS +
+                '.pg{position:fixed;inset:0;overflow:auto;-webkit-overflow-scrolling:touch;background:#f4f4f2;padding:calc(env(safe-area-inset-top) + 12px) 16px calc(env(safe-area-inset-bottom) + 24px);animation:fd .22s ease both}' +
+                '.wrap{max-width:420px;margin:0 auto}' +
+                '.bar{display:flex;justify-content:flex-end;height:44px;align-items:center}' +
+                '.x{width:32px;height:32px;border:0;border-radius:50%;background:#fff;box-shadow:0 0 0 .5px rgba(0,0,0,.06),0 0 12px rgba(0,0,0,.05);position:relative;cursor:pointer}' +
+                '.x:before,.x:after{content:"";position:absolute;left:50%;top:50%;width:12px;height:1.5px;background:#131315;border-radius:1px}.x:before{transform:translate(-50%,-50%) rotate(45deg)}.x:after{transform:translate(-50%,-50%) rotate(-45deg)}' +
+                '.hd{padding:8px 4px 20px}.hd .ttl{font-size:26px;margin-top:12px;letter-spacing:-.02em}' +
+                '.grp{margin:0 0 20px}.gh{margin:0 4px 8px;font:500 10px/1 "SF Mono",ui-monospace,Menlo,monospace;letter-spacing:.26em;color:#a3a39f;text-transform:uppercase}' +
+                '.box{background:#fff;border-radius:20px;box-shadow:0 0 0 .5px rgba(0,0,0,.05),0 0 20px rgba(0,0,0,.04);padding:0 16px}' +
+                '.row{display:flex;align-items:center;gap:12px;min-height:52px;padding:12px 0;border-bottom:.5px solid rgba(0,0,0,.07)}.row:last-child{border-bottom:0}' +
+                '.k{flex:1;font-size:15px}.v{font:500 15px/1 "SF Mono",ui-monospace,Menlo,monospace;color:#131315}.v.dim{color:#a3a39f}' +
+                '.no{flex:none;align-self:flex-start;margin-top:1px;font:500 12px/20px "SF Mono",ui-monospace,Menlo,monospace;color:#a3a39f;width:22px}' +
+                '.st{flex:1}.st b{display:block;font-size:15px;font-weight:600}.st span{display:block;margin-top:3px;font-size:13px;line-height:1.6;color:#6b6b68}' +
+                '.u{flex:1;min-width:0}.u b{display:block;font-size:13px;font-weight:500;color:#6b6b68}.u code{display:block;margin-top:3px;font:12px/1.45 "SF Mono",ui-monospace,Menlo,monospace;color:#131315;word-break:break-all;-webkit-user-select:all;user-select:all}' +
+                '.pill{flex:none;padding:7px 14px;border:0;border-radius:999px;background:#f0f0ee;font-family:inherit;font-weight:600;font-size:13px;line-height:1.2;color:#131315;cursor:pointer}' +
+                '.pri{margin-top:4px}' +
+                '</style><div class="pg f"><div class="wrap" role="dialog" aria-modal="true">' +
+                '<div class="bar"><button class="x" data-a="close" aria-label="关闭"></button></div>' +
+                '<div class="hd"><div class="lab">' + (ios ? 'iOS APP' : 'ANDROID APP') + '</div><h1 class="ttl">' + esc(opts.title || '更新安装包') + '</h1></div>' +
+                '<div class="grp"><div class="gh">Version</div><div class="box">' +
+                  '<div class="row"><span class="k">当前版本</span><span class="v' + (sh.platform === p && sh.version ? '' : ' dim') + '">' + esc(cur) + '</span></div>' +
+                  '<div class="row"><span class="k">最新版本</span><span class="v">' + esc(newV) + '</span></div></div></div>' +
+                '<div class="grp"><div class="gh">Steps</div><div class="box">' +
+                  steps.map(function(s, i){ return '<div class="row"><span class="no">0' + (i + 1) + '</span><div class="st"><b>' + esc(s[0]) + '</b><span>' + esc(s[1]) + '</span></div></div>'; }).join('') + '</div></div>' +
+                '<div class="grp"><div class="gh">Link</div><div class="box">' +
+                  urls.map(function(u, i){ return '<div class="row"><div class="u"><b>' + esc(u[0]) + '</b><code>' + esc(u[1]) + '</code></div><button class="pill" data-copy="' + i + '">复制</button></div>'; }).join('') + '</div></div>' +
+                (ios ? '' : '<button class="pri" data-a="dl">下载安装包</button>') +
+                (opts.closeLabel ? '<button class="sec" data-a="close">' + esc(opts.closeLabel) + '</button>' : '') +
+                '</div></div>';
+              root.addEventListener('click', function(e){
+                var t = e.target && e.target.closest ? e.target.closest('[data-a],[data-copy]') : e.target;
+                if (!t || !t.getAttribute) return;
+                var c = t.getAttribute('data-copy');
+                if (c != null) { copyText(urls[Number(c)][1], t); return; }
+                var a = t.getAttribute('data-a');
+                if (a === 'dl') { try { window.open(apk, '_blank'); } catch (_) { location.href = apk; } }
+                if (a === 'close') { closeHost(); if (opts.onClose) opts.onClose(); }
+              });
+              (document.body || document.documentElement).appendChild(host);
+              return true;
+            });
+          });
+        }
+
+        window.__ltShell = { platform: platform, info: info, latest: latest, diagnose: diagnose, dialog: dialog, inline: inline, guide: guide, details: detailsText, MIN_BUILD: MIN_BUILD };
+
+        /* 安装包低于 MIN_BUILD：App 一起来就给更新指引 —— 不拦着用，能先进去导出备份 */
+        function bootCheck(){
+          if (!window.__litotUp) { if (Date.now() - (window.__ltBootAt || 0) < 120000) setTimeout(bootCheck, 2000); return; }
+          info().then(function(sh){ if (tooOld(sh)) guide({ title: '安装包版本过低' }); });
+        }
+        window.__ltBootAt = Date.now();
+        setTimeout(bootCheck, 2000);
+      })();
+    </script>
+    
+  </body>
 </html>

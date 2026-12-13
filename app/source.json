@@ -1,0 +1,37 @@
+{
+  "name": "LiToT",
+  "identifier": "top.litot.source",
+  "sourceURL": "https://litot.top/app/source.json",
+  "sourceicon": "https://litot.top/icon-512.png",
+  "iconURL": "https://litot.top/icon-512.png",
+  "message": "LiToT 官方源",
+  "website": "https://litot.top",
+  "apps": [
+    {
+      "name": "LiToT",
+      "bundleIdentifier": "top.litot.app",
+      "developerName": "LiToT",
+      "version": "1.0.26",
+      "versionDate": "2026-11-27",
+      "versionDescription": "直接和 iPhone 健康同步（步数、睡眠、心率、经期）；打开就是 litot.top，网页更新不用重装。",
+      "downloadURL": "https://litot.top/app/litot-1.0.26.ipa",
+      "iconURL": "https://litot.top/icon-512.png",
+      "localizedDescription": "LiToT 的 iOS 版。证书带 HealthKit 的话健康直接同步；带通讯通知能力的话通知左边显示联系人头像。",
+      "tintColor": "1c1c1e",
+      "size": 811221,
+      "type": 1,
+      "lock": "0",
+      "isLanZouCloud": "0",
+      "versions": [
+        {
+          "version": "1.0.26",
+          "date": "2026-11-27",
+          "localizedDescription": "直接和 iPhone 健康同步",
+          "downloadURL": "https://litot.top/app/litot-1.0.26.ipa",
+          "size": 811221
+        }
+      ]
+    }
+  ],
+  "news": []
+}
