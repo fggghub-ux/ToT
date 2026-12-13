@@ -1,4 +1,4 @@
-const SW_VERSION = 'v78.063';
+const SW_VERSION = 'v78.063-tot.1';
 
 /* litot service worker
  * 目的：
@@ -23,7 +23,7 @@ const ASSET_CACHE = 'litot-tot-assets';
    静态文件明明都在 litot-assets 里，却因为几 KB 的 HTML 拿不到而整个打不开。
    现在每次拿到 HTML 都存一份（只留最新一份）；有存档时网络 4 秒没回来、或者直接失败，就先用存档打开，
    网络那一份在后台继续下完、存好，下次打开就是新的。没有存档（第一次打开）照旧只等网络。 */
-const SHELL_CACHE = 'litot-tot-shell';
+const SHELL_CACHE = 'litot-tot-shell-local';
 const SHELL_KEY = '/ToT/__litot_shell';
 const SHELL_WAIT_MS = 4000;
 /* v77.911 群友（安卓 App）：开屏之后一直纯白，开 VPN 也没用。导航这一段以前没有任何时限：

@@ -126,14 +126,14 @@
       #lt-intro.plain .cur{width:.6em;height:1.05em;vertical-align:-.2em;margin-left:1px}
       @media (prefers-reduced-motion:reduce){#lt-intro .cur.i,#lt-intro .mq div{animation:none}#lt-intro .w{transition:none}}
     </style>
-    <script type="module" crossorigin src="/ToT/assets/app-f13583d7.js"></script>
+    <script type="module" crossorigin src="/ToT/assets/app-35b97979.js"></script>
     <link rel="modulepreload" crossorigin href="/ToT/assets/vendor-1a31dd4f.js">
     <link rel="modulepreload" crossorigin href="/ToT/assets/vendor-react-b61afa11.js">
     <link rel="modulepreload" crossorigin href="/ToT/assets/vendor-motion-48287d04.js">
     <link rel="modulepreload" crossorigin href="/ToT/assets/vendor-icons-97b8a215.js">
     <link rel="modulepreload" crossorigin href="/ToT/assets/vendor-leaflet-c2cb8365.js">
     <link rel="preload" as="style" href="/ToT/assets/vendor-leaflet-4d8e306f.css" data-lt-css onload="this.onload=null;this.rel='stylesheet'" onerror="this.onerror=null;this.rel='stylesheet'"><noscript><link rel="stylesheet" href="/ToT/assets/vendor-leaflet-4d8e306f.css"></noscript>
-    <link rel="preload" as="style" href="/ToT/assets/index-e8c08a54.css" data-lt-css onload="this.onload=null;this.rel='stylesheet'" onerror="this.onerror=null;this.rel='stylesheet'"><noscript><link rel="stylesheet" href="/ToT/assets/index-e8c08a54.css"></noscript>
+    <link rel="preload" as="style" href="/ToT/assets/index-485fa41d.css" data-lt-css onload="this.onload=null;this.rel='stylesheet'" onerror="this.onerror=null;this.rel='stylesheet'"><noscript><link rel="stylesheet" href="/ToT/assets/index-485fa41d.css"></noscript>
   </head>
   <body>
     <!-- v77.466 群主：选了打字过场，打开还是先出小兔「正在载入」再出打字（两段）；也不要「先藏起来」那种做法（会空白）。
@@ -328,7 +328,7 @@
            换成 localStorage：**同一个 SW 版本这辈子只受控刷新一次**。 */
         var KEY = '__litot_pwa_recovery_v4';
         /* v76.812 这个页面自己属于哪一版（和下面 register 的地址是同一个，升版时两处一起改） */
-        var SW_URL = '/ToT/sw.js?v=78.063';
+        var SW_URL = '/ToT/sw.js?v=78.063-tot.1';
         var PAGE_SW_VERSION = 'v' + SW_URL.split('v=')[1];
         var HANDLED_SW_KEY = '__litot_sw_handled_version_v2';
         var running = false;
@@ -444,8 +444,7 @@
               writeKV(PAUSE_KEY, String(Date.now() + PAUSE_MS));
               var st2 = store();
               if (st2) { try { st2.removeItem(KEY); } catch (_) {} }
-              var inv = /[?&]invite=([^&#]*)/.exec(location.search);
-              location.replace('/ToT/?__litot_skip=' + Date.now() + (inv ? '&invite=' + inv[1] : ''));
+              location.replace('/ToT/?__litot_skip=' + Date.now());
             };
             /* v77.994 判断原因，写在那一页上（同一套卡片：原因 + 点开看详细信息） */
             var gb = document.getElementById('litot-manual-guide');
@@ -577,9 +576,7 @@
             clearTimeout(stageTimer);
             updateView('finishing', reason);
             window.setTimeout(function(){
-              /* v77.168 申请网页「前往注册」带来的 ?invite= 不能在恢复时丢掉 */
-              var inv = /[?&]invite=([^&#]*)/.exec(location.search);
-              location.replace('/ToT/?__litot_updated=' + now + (inv ? '&invite=' + inv[1] : ''));
+              location.replace('/ToT/?__litot_updated=' + now);
             }, 360);
           });
         }
@@ -642,7 +639,7 @@
              检查 SW 有没有更新，显式再查一次不会更快，只会多一次
              "被判成新版本"的机会 —— 而每一次判成新版本就是一次整页重载。
              真要强制查，走 recover() 那条路（那是用户按了重载，或者确实出事了）。 */
-          navigator.serviceWorker.register('/ToT/sw.js?v=78.063', {
+          navigator.serviceWorker.register('/ToT/sw.js?v=78.063-tot.1', {
             scope: '/ToT/',
             updateViaCache: 'none'
           }).catch(function(){});
