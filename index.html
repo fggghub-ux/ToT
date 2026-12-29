@@ -16,10 +16,10 @@
     <meta name="apple-mobile-web-app-title" content="LiToT" />
     <meta name="theme-color" content="#f4f4f2" />
     <meta name="color-scheme" content="light" />
-    <link id="lt-icon" rel="icon" type="image/png" sizes="192x192" href="/icon-192.png?v=5" />
-    <link id="lt-touch-180" rel="apple-touch-icon" sizes="180x180" href="/icon-180.png?v=5" />
-    <link id="lt-touch-192" rel="apple-touch-icon" sizes="192x192" href="/icon-192.png?v=5" />
-    <link id="lt-manifest" rel="manifest" href="/manifest.webmanifest" />
+    <link id="lt-icon" rel="icon" type="image/png" sizes="192x192" href="/ToT/icon-192.png?v=5" />
+    <link id="lt-touch-180" rel="apple-touch-icon" sizes="180x180" href="/ToT/icon-180.png?v=5" />
+    <link id="lt-touch-192" rel="apple-touch-icon" sizes="192x192" href="/ToT/icon-192.png?v=5" />
+    <link id="lt-manifest" rel="manifest" href="/ToT/manifest.webmanifest" />
     <script>
       /* v76.771 主屏图标：设置 → 外观 → App 图标里选的（localStorage litot_app_icon）。默认小兔，选了 text 就换成 LiToT 文字。
          iOS 在「添加到主屏幕」那一刻读这几个链接，所以要在页面最开头就换好；已经加到主屏的不会变，要删掉重新添加。 */
@@ -29,11 +29,11 @@
         if (v !== 'text' && v !== 'dots') return;
         var set = function(id, href){ var el = document.getElementById(id); if (el) el.setAttribute('href', href); };
         /* v77.466 波点小兔（'dots'）也能选 */
-        var p = v === 'text' ? '/icon-text-' : '/icon-dots-', q = v === 'text' ? '.png?v=3' : '.png?v=1';
+        var p = v === 'text' ? '/ToT/icon-text-' : '/ToT/icon-dots-', q = v === 'text' ? '.png?v=3' : '.png?v=1';
         set('lt-icon', p + '192' + q);
         set('lt-touch-180', p + '180' + q);
         set('lt-touch-192', p + '192' + q);
-        set('lt-manifest', v === 'text' ? '/manifest-text.webmanifest' : '/manifest-dots.webmanifest');
+        set('lt-manifest', v === 'text' ? '/ToT/manifest-text.webmanifest' : '/ToT/manifest-dots.webmanifest');
       })();
     </script>
     <script>
@@ -151,14 +151,14 @@
       #lt-intro.plain .cur{width:.6em;height:1.05em;vertical-align:-.2em;margin-left:1px}
       @media (prefers-reduced-motion:reduce){#lt-intro .cur.i,#lt-intro .mq div{animation:none}#lt-intro .w{transition:none}}
     </style>
-    <script type="module" crossorigin src="/assets/app-92150298.js"></script>
-    <link rel="modulepreload" crossorigin href="/assets/vendor-5a82aec0.js">
-    <link rel="modulepreload" crossorigin href="/assets/vendor-react-f4a61daf.js">
-    <link rel="modulepreload" crossorigin href="/assets/vendor-icons-1f413aeb.js">
-    <link rel="modulepreload" crossorigin href="/assets/vendor-motion-f380724b.js">
-    <link rel="modulepreload" crossorigin href="/assets/vendor-leaflet-b60ce05c.js">
-    <link rel="preload" as="style" href="/assets/vendor-leaflet-4d8e306f.css" data-lt-css onload="this.onload=null;this.rel='stylesheet'" onerror="this.onerror=null;this.rel='stylesheet'"><noscript><link rel="stylesheet" href="/assets/vendor-leaflet-4d8e306f.css"></noscript>
-    <link rel="preload" as="style" href="/assets/index-aeebe873.css" data-lt-css onload="this.onload=null;this.rel='stylesheet'" onerror="this.onerror=null;this.rel='stylesheet'"><noscript><link rel="stylesheet" href="/assets/index-aeebe873.css"></noscript>
+    <script type="module" crossorigin src="/ToT/assets/app-92150298.js"></script>
+    <link rel="modulepreload" crossorigin href="/ToT/assets/vendor-5a82aec0.js">
+    <link rel="modulepreload" crossorigin href="/ToT/assets/vendor-react-f4a61daf.js">
+    <link rel="modulepreload" crossorigin href="/ToT/assets/vendor-icons-1f413aeb.js">
+    <link rel="modulepreload" crossorigin href="/ToT/assets/vendor-motion-f380724b.js">
+    <link rel="modulepreload" crossorigin href="/ToT/assets/vendor-leaflet-b60ce05c.js">
+    <link rel="preload" as="style" href="/ToT/assets/vendor-leaflet-4d8e306f.css" data-lt-css onload="this.onload=null;this.rel='stylesheet'" onerror="this.onerror=null;this.rel='stylesheet'"><noscript><link rel="stylesheet" href="/ToT/assets/vendor-leaflet-4d8e306f.css"></noscript>
+    <link rel="preload" as="style" href="/ToT/assets/index-aeebe873.css" data-lt-css onload="this.onload=null;this.rel='stylesheet'" onerror="this.onerror=null;this.rel='stylesheet'"><noscript><link rel="stylesheet" href="/ToT/assets/index-aeebe873.css"></noscript>
   </head>
   <body>
     <!-- v77.466 群主：选了打字过场，打开还是先出小兔「正在载入」再出打字（两段）；也不要「先藏起来」那种做法（会空白）。
@@ -353,7 +353,7 @@
            换成 localStorage：**同一个 SW 版本这辈子只受控刷新一次**。 */
         var KEY = '__litot_pwa_recovery_v4';
         /* v76.812 这个页面自己属于哪一版（和下面 register 的地址是同一个，升版时两处一起改） */
-        var SW_URL = '/sw.js?v=78.244';
+        var SW_URL = '/ToT/sw.js?v=78.244';
         var PAGE_SW_VERSION = 'v' + SW_URL.split('v=')[1];
         var HANDLED_SW_KEY = '__litot_sw_handled_version_v2';
         var running = false;
@@ -469,7 +469,7 @@
               writeKV(PAUSE_KEY, String(Date.now() + PAUSE_MS));
               var st2 = store();
               if (st2) { try { st2.removeItem(KEY); } catch (_) {} }
-              location.replace('/?__litot_skip=' + Date.now());
+              location.replace('/ToT/?__litot_skip=' + Date.now());
             };
             /* v77.994 判断原因，写在那一页上（同一套卡片：原因 + 点开看详细信息） */
             var gb = document.getElementById('litot-manual-guide');
@@ -567,7 +567,7 @@
           if ('serviceWorker' in navigator) {
             jobs.push(
               navigator.serviceWorker.register(SW_URL, {
-                scope: '/',
+                scope: '/ToT/',
                 updateViaCache: 'none'
               }).then(function(reg){
                 return reg.update().catch(function(){});
@@ -585,14 +585,14 @@
                    「页面的一部分没载入」清掉它只会让重新载入从头下十几 MB，网差时更进不去 */
                 var keepAssets = keep || reason === 'module-rejection' || reason === 'manual';
                 return Promise.all(keys.filter(function(key){
-                  if (key === 'litot-pref') return false;
-                  if (key === 'litot-assets') return !keepAssets;
-                  return !(keep && key === 'litot-shell');
+                  if (!key.startsWith('ToT-litot-') || key === 'ToT-litot-pref') return false;
+                  if (key === 'ToT-litot-assets') return !keepAssets;
+                  return !(keep && key === 'ToT-litot-shell');
                 }).map(function(key){ return caches.delete(key); }));
               }).catch(function(){})
             );
           }
-          jobs.push(fetch('/?__litot_probe=' + now, { cache: 'no-store' }).catch(function(){}));
+          jobs.push(fetch('/ToT/?__litot_probe=' + now, { cache: 'no-store' }).catch(function(){}));
           /* v78.236 群主（iOS App · 正式版）：「页面文件没有载入 app-xxx.js」，重进很多次都一样；同一个文件用 no-store 重新取是 HTTP 200、内容完好。
              App 外壳里没有 Service Worker，页面文件靠系统的网页缓存；我们的页面文件按一年不过期缓存（文件名就是内容）。
              发版那几分钟里下到一半的文件一旦被系统缓存记成「下完了」，之后每次打开都从缓存拿这份坏的 —— 清 caches、整页重载都碰不到它。
@@ -600,7 +600,7 @@
              每个最多等 40 秒；下不下来不挡重载。 */
           if (reason !== 'sw-update') {   // 启动超时也算：要的文件都下完了还起不来，多半是拿到的文件坏了
             var fresh = {};
-            if (detail && /\.(js|mjs|css)$/.test(String(detail))) fresh['/assets/' + String(detail).split('/').pop()] = 1;
+            if (detail && /\.(js|mjs|css)$/.test(String(detail))) fresh['/ToT/assets/' + String(detail).split('/').pop()] = 1;
             try {
               var own = document.querySelectorAll('script[type="module"][src], link[rel="modulepreload"][href], link[rel="stylesheet"][href], link[rel="preload"][as="style"][href]');
               for (var oi = 0; oi < own.length; oi++) { var ou = own[oi].src || own[oi].href || ''; if (ownAsset(ou)) fresh[ou] = 1; }
@@ -620,7 +620,7 @@
             clearTimeout(stageTimer);
             updateView('finishing', reason);
             window.setTimeout(function(){
-              location.replace('/?__litot_updated=' + now);
+              location.replace('/ToT/?__litot_updated=' + now);
             }, 360);
           });
         }
@@ -683,8 +683,8 @@
              检查 SW 有没有更新，显式再查一次不会更快，只会多一次
              "被判成新版本"的机会 —— 而每一次判成新版本就是一次整页重载。
              真要强制查，走 recover() 那条路（那是用户按了重载，或者确实出事了）。 */
-          navigator.serviceWorker.register('/sw.js?v=78.244', {
-            scope: '/',
+          navigator.serviceWorker.register('/ToT/sw.js?v=78.244', {
+            scope: '/ToT/',
             updateViaCache: 'none'
           }).catch(function(){});
         }
@@ -698,7 +698,7 @@
           var els = document.querySelectorAll('script[type="module"][src], link[rel="modulepreload"][href], link[rel="stylesheet"][href], link[rel="preload"][as="style"][href]');   /* v77.331 样式表改成预加载后也算 */
           for (var i = 0; i < els.length; i++) {
             var u = els[i].src || els[i].href || '';
-            if (u.indexOf('/assets/') < 0) continue;
+            if (u.indexOf('/ToT/assets/') < 0) continue;
             if (!performance.getEntriesByName(u).length) return true;
           }
           return false;
@@ -905,7 +905,7 @@
         if (window.__ltShell) return;
         var MIN_BUILD = { android: 0, ios: 0 };
         var BASE = 'https://litot.top/app';   // 给她看、给她复制的下载地址
-        var PROBE = '/app';                    // 判断网络 / 读最新版本号：和页面同一个网站（测试版、本地也对）
+        var PROBE = '/ToT/app';                    // 判断网络 / 读最新版本号：和页面同一个网站（测试版、本地也对）
         var PAGE = (function(){ var m = /sw\.js\?v=([\d.]+)/.exec(document.documentElement.innerHTML.slice(0, 80000)); return m ? 'v' + m[1] : ''; })();
         /* 主程序没起来时 Capacitor 的网页部分也没加载：直接认外壳注入的桥接（安卓 androidBridge、iOS webkit.messageHandlers.bridge） */
         function platform(){
@@ -975,7 +975,7 @@
             return getJson(PROBE + '/apk.json', 9000).then(function(net){
               facts.push(['网络检测', net.json ? '取到 /app/apk.json，用时 ' + net.ms + ' ms' : '取 /app/apk.json 失败：' + net.err + '（' + net.ms + ' ms）']);
               if (!net.json) return done('net-down', sh);
-              var probe = failed ? timeout(fetch('/assets/' + String(failed).replace(/^.*\//, ''), { cache: 'no-store' }).then(function(r){ return { ok: r.ok, status: r.status, type: String(r.headers.get('content-type') || '') }; }), 9000) : Promise.resolve(null);
+              var probe = failed ? timeout(fetch('/ToT/assets/' + String(failed).replace(/^.*\//, ''), { cache: 'no-store' }).then(function(r){ return { ok: r.ok, status: r.status, type: String(r.headers.get('content-type') || '') }; }), 9000) : Promise.resolve(null);
               return probe.then(function(a){
                 if (failed) facts.push(['出错文件', failed + ' → ' + (a ? 'HTTP ' + a.status + ' · ' + (a.type || '无类型') : '9 秒内没有回应')]);
                 if (a && ((a.ok && /text\/html/.test(a.type)) || a.status === 404)) return done('mismatch', sh);
@@ -1162,7 +1162,7 @@
           var all = [], seen = {};
           for (var i = 0; i < els.length; i++) {
             var u = els[i].src || els[i].href || '';
-            if (u.indexOf('/assets/') < 0 || seen[u]) continue;
+            if (u.indexOf('/ToT/assets/') < 0 || seen[u]) continue;
             seen[u] = 1; all.push(u);
           }
           return all;
@@ -1172,7 +1172,7 @@
         function nameOf(u){ var n = String(u).split('?')[0].split('/').pop(); return (/^app-/.test(n) ? '主程序 ' : /\.css$/.test(n) ? '样式 ' : '') + n; }
         function probe(){
           probed = true;
-          var t0 = Date.now(), base = location.pathname.indexOf('/beta/') === 0 ? '/beta' : '';
+          var t0 = Date.now(), base = '/ToT';
           var done = false;
           setTimeout(function(){ if (!done) { done = true; net = '网络：取一个小文件超过 9 秒没有回应'; } }, 9000);
           try {
