@@ -95,6 +95,13 @@ self.addEventListener('install', (e) => {
 
 self.addEventListener('activate', (e) => {
   e.waitUntil((async () => {
+    try {
+      const cache = await caches.open(ASSET_CACHE);
+      await Promise.all([
+        '/assets/app-92150298.js', '/assets/Community-2abcae0d.js',
+        '/assets/Link-4c6c7a4d.js', '/assets/HealthApp-f6c7f550.js'
+      ].map(path => cache.delete(path)));
+    } catch {}
     await self.clients.claim();
     /* v76.118: 顺便把 CacheStorage 里所有旧缓存清空 —— 就算之前的 SW 版本
        某天加了 fetch 缓存，也一并抹掉。防止叠加型脏缓存。 */
